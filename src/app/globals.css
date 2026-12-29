@@ -1,0 +1,304 @@
+@tailwind utilities;
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #08172a;
+  color: #f4f8fc;
+  font:
+    15px/1.5 "Segoe UI",
+    sans-serif;
+  --mint: #42e5b4;
+  --line: #233a55;
+  --card: #0e2235;
+  color-scheme: dark;
+}
+main,
+header > div {
+  width: min(1100px, 92%);
+  margin: auto;
+}
+header {
+  border-bottom: 1px solid var(--line);
+  background: #0b1c30;
+}
+header > div,
+section,
+footer,
+.row,
+nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+header > div,
+.row {
+  justify-content: space-between;
+}
+header > div {
+  min-height: 76px;
+  padding: 10px 0;
+}
+strong {
+  font-size: 29px;
+  letter-spacing: -1.4px;
+}
+i {
+  display: inline-block;
+  font: bold 25px Arial;
+  letter-spacing: -3px;
+  color: #08172a;
+  background: var(--mint);
+  border-radius: 11px;
+  padding: 5px 12px 5px 9px;
+  transform: rotate(-6deg);
+  margin-right: 5px;
+}
+main {
+  padding: 35px 0 80px;
+}
+button,
+input,
+select {
+  font: inherit;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: inherit;
+  background: #132c46;
+  padding: 10px 15px;
+  max-width: 100%;
+}
+button {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+}
+button:hover {
+  border-color: var(--mint);
+  filter: brightness(1.15);
+}
+.primary {
+  background: var(--mint);
+  color: #061a2a;
+  border-color: transparent;
+}
+small,
+label,
+th,
+p {
+  color: #a4b8cf;
+}
+small {
+  font-size: 13px;
+}
+h1,
+h2,
+p {
+  margin: 5px 0 14px;
+}
+h1 {
+  font-size: clamp(28px, 4vw, 39px);
+  letter-spacing: -1px;
+}
+h2 {
+  font-size: 20px;
+}
+em {
+  color: var(--mint);
+  font: 700 12px "Segoe UI";
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+}
+.cards {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr 1fr;
+  gap: 16px;
+  margin: 22px 0;
+}
+.panel,
+.cards > div,
+dialog {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  padding: 22px;
+  min-width: 0;
+}
+.cards > div:first-child {
+  background:
+    radial-gradient(circle at 110% -55%, #227869, transparent 70%), #0f313a;
+  border-color: #225850;
+}
+.cards b {
+  display: block;
+  font-size: clamp(20px, 3vw, 32px);
+  letter-spacing: -0.8px;
+  margin: 5px 0;
+}
+.green,
+.cards > div:first-child b {
+  color: var(--mint);
+}
+.orange,
+[role="alert"] {
+  color: #ffbb66;
+}
+nav {
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 22px;
+  flex-wrap: nowrap;
+  overflow: auto;
+}
+nav button {
+  background: none;
+  border: none;
+  color: #a4b8cf;
+  border-radius: 0;
+  padding: 14px;
+  white-space: nowrap;
+}
+.active {
+  color: var(--mint);
+  box-shadow: inset 0 -3px;
+}
+.scroll {
+  overflow: auto;
+}
+table {
+  width: 100%;
+  text-align: right;
+  border-collapse: collapse;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+th,
+td {
+  padding: 14px 12px;
+  border-bottom: 1px solid var(--line);
+}
+th {
+  font-size: 13px;
+  font-weight: 500;
+}
+td:first-child,
+th:first-child {
+  text-align: left;
+  padding-left: 0;
+}
+td small {
+  display: block;
+}
+tr:last-child td {
+  border: none;
+}
+.panel {
+  margin-bottom: 18px;
+}
+.bar {
+  height: 8px;
+  border-radius: 6px;
+  background: #213650;
+  overflow: hidden;
+  margin: 7px 0 16px;
+}
+.bar div {
+  height: 100%;
+  background: var(--mint);
+}
+dialog {
+  width: min(470px, 94%);
+  color: inherit;
+}
+dialog::backdrop {
+  background: #030d1ccc;
+}
+label {
+  display: block;
+  margin: 10px 0;
+  font-size: 14px;
+}
+input,
+select {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  color: white;
+}
+footer {
+  justify-content: flex-end;
+  margin-top: 15px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.row {
+  overflow-wrap: anywhere;
+}
+.row > * {
+  max-width: 100%;
+}
+@media (max-width: 700px) {
+  .cards {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .cards > div:first-child {
+    grid-column: span 2;
+  }
+  .cards > div,
+  .panel {
+    padding: 14px;
+  }
+  .cards b {
+    font-size: 18px;
+  }
+  .cards > div:first-child b {
+    font-size: 28px;
+  }
+  button,
+  nav button {
+    padding: 9px;
+    font-size: 13px;
+  }
+  main {
+    padding-top: 19px;
+  }
+  nav {
+    gap: 0;
+  }
+  strong {
+    font-size: 24px;
+  }
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  td,
+  th {
+    padding: 12px 8px;
+  }
+}
+.dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 10px;
+}
+input[type="color"] {
+  padding: 4px;
+  height: 43px;
+}
+dialog footer {
+  position: sticky;
+  bottom: 0;
+  background: var(--card);
+  padding: 10px 0;
+}
+dialog .grid label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
