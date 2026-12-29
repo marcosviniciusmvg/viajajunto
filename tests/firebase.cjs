@@ -1,86 +1,118 @@
+// Executado apenas no projeto descartável da firebase.deploy.json.
 const assert = require("node:assert/strict");
-process.env.FIREBASE_AUTH_EMULATOR_HOST = "127.0.0.1:9388";
-process.env.FIRESTORE_EMULATOR_HOST = "127.0.0.1:8388";
-const app = require("firebase-admin/app").initializeApp({
-  projectId: "demo-viaja-junto",
-});
-const auth = require("firebase-admin/auth").getAuth(app);
-const db = require("firebase-admin/firestore").getFirestore(app);
-let id,
-  rev = 1;
-const users = [];
-async function account() {
-  const email = crypto.randomUUID() + "@example.org",
-    password = crypto.randomUUID();
-  const user = await auth.createUser({ email, password, emailVerified: true });
-  users.push(user.uid);
-  const r = await fetch(
-    "http://127.0.0.1:9388/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=demo-key",
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password, returnSecureToken: true }),
-    },
-  );
-  const { idToken } = await r.json();
-  assert.ok(idToken);
-  return { email, idToken };
-}
-async function call(user, op, args = {}, status = 200) {
-  const r = await fetch("http://127.0.0.1:3088/api", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      ...(user && { Authorization: "Bearer " + user.idToken }),
-    },
-    body: JSON.stringify({ id, rev, op, ...args }),
+const { execFileSync } = require("node:child_process");
+const {
+  createUserWithEmailAndPassword,
+  sendEmailVerification,
+  applyActionCode,
+  signOut,
+  signInWithEmailAndPassword,
+} = require("firebase/auth");
+const { terminate } = require("firebase/firestore");
+module.exports = async function () {
+  const project = "demo-viaja-junto-deploy";
+  assert.equal(process.env.FIRESTORE_EMULATOR_HOST, "127.0.0.1:8391");
+  assert.equal(process.env.FIREBASE_AUTH_EMULATOR_HOST, "127.0.0.1:9391");
+  Object.assign(process.env, {
+    NEXT_PUBLIC_FIREBASE_PROJECT_ID: project,
+    NEXT_PUBLIC_FIREBASE_API_KEY: "demo-key",
+    NEXT_PUBLIC_USE_FIREBASE_EMULATORS: "true",
+    NEXT_PUBLIC_AUTH_PORT: "9391",
+    NEXT_PUBLIC_FIRESTORE_PORT: "8391",
   });
-  const result = await r.json();
-  assert.equal(r.status, status, op + " " + result.error);
-  return result;
-}
-async function test() {
-  const { demo } = await import("../src/lib/calc.ts");
-  const a = await account(),
-    b = await account();
-  id = (await call(a, "create", { data: demo })).id;
-  assert.ok((await call(a, "list")).some((e) => e.id === id));
-  await call(b, "read", {}, 403);
-  await call(a, "grant", { role: "viewer", email: b.email });
-  rev++;
-  assert.equal((await call(b, "read")).access, "viewer");
-  await call(b, "save", { data: demo }, 403);
-  await call(a, "grant", { role: "editor", email: b.email });
-  rev++;
-  await call(b, "save", { data: demo });
-  rev++;
-  await call(b, "share", { days: 7 }, 403);
-  await call(a, "share", { days: 1 }, 400);
-  for (const days of [7, 30]) {
-    await call(a, "share", { days });
-    rev++;
-    const { key, expiresAt } = await call(a, "read");
-    assert.ok(Math.abs(expiresAt - Date.now() - days * 86400000) < 30000);
-    assert.deepEqual((await call(null, "public", { key })).data, demo);
-    await call(null, "save", { key, data: demo }, 401);
-    if (days === 7) {
-      await db.collection("viajaJuntoEvents").doc(id).update({ expiresAt: 1 });
-      await call(null, "public", { key }, 410);
-    } else {
-      await call(a, "revoke");
-      rev++;
-      await call(null, "public", { key }, 403);
-    }
+  execFileSync(process.execPath, [
+    "node_modules/typescript/bin/tsc",
+    "--target",
+    "ES2022",
+    "--module",
+    "commonjs",
+    "--skipLibCheck",
+    "--outDir",
+    ".cache/sdk",
+    "src/firebase/events.ts",
+  ]);
+  const { client, database } = require("../.cache/sdk/firebase");
+  const { demo } = require("../.cache/sdk/lib/calc");
+  const {
+    createEvent,
+    readEvent,
+    changeEvent,
+    registerProfile,
+    listEvents,
+    watchLink,
+  } = require("../.cache/sdk/firebase/events");
+  const auth = client(),
+    pw = crypto.randomUUID();
+  const account = async () => {
+    const email = crypto.randomUUID() + "@example.org";
+    const { user } = await createUserWithEmailAndPassword(auth, email, pw);
+    await sendEmailVerification(user);
+    const codes = await (
+      await fetch(
+        "http://127.0.0.1:9391/emulator/v1/projects/" + project + "/oobCodes",
+      )
+    ).json();
+    await applyActionCode(
+      auth,
+      codes.oobCodes.find((x) => x.email === email).oobCode,
+    );
+    await user.reload();
+    await user.getIdToken(true);
+    await registerProfile();
+    await signOut(auth);
+    return email;
+  };
+  const enter = (email) => signInWithEmailAndPassword(auth, email, pw);
+  const open = (key) =>
+    new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        off();
+        reject(Error("Link não respondeu"));
+      }, 8000);
+      function end(v) {
+        clearTimeout(timer);
+        off();
+        resolve(v);
+      }
+      const off = watchLink(key, end, () => end(null));
+    });
+  try {
+    const owner = await account(),
+      editor = await account();
+    await enter(owner);
+    const { id } = await createEvent(demo);
+    await changeEvent(id, 1, { op: "grant", email: editor, role: "editor" });
+    await changeEvent(id, 2, { op: "share", days: 7 });
+    const { key } = await readEvent(id);
+    await signOut(auth);
+    await enter(editor);
+    assert.equal((await listEvents())[0].id, id);
+    assert.equal((await readEvent(id)).access, "editor");
+    await changeEvent(id, 3, {
+      op: "save",
+      data: { ...demo, name: "Viagem atualizada" },
+    });
+    await signOut(auth);
+    assert.equal((await open(key)).data.name, "Viagem atualizada");
+    await enter(owner);
+    await changeEvent(id, 4, { op: "share", days: 30 });
+    const next = (await readEvent(id)).key;
+    await signOut(auth);
+    assert.equal(await open(key), null);
+    assert.equal((await open(next)).data.name, "Viagem atualizada");
+    await enter(owner);
+    await changeEvent(id, 5, { op: "revoke" });
+    await changeEvent(id, 6, { op: "grant", email: editor, role: "remove" });
+    await signOut(auth);
+    await enter(editor);
+    assert.equal((await listEvents()).length, 0);
+    await signOut(auth);
+    assert.equal(await open(next), null);
+    console.log(
+      "OK: SDK do app, verificação de e-mail, convite, edição, link anônimo, renovação e remoção",
+    );
+  } finally {
+    await terminate(database());
+    await require("firebase/app").deleteApp(auth.app);
   }
-  console.log("OK Firebase Auth, Firestore, permissões, expiração e revogação");
-}
-test()
-  .catch((e) => {
-    console.error(e.message);
-    process.exitCode = 1;
-  })
-  .finally(async () => {
-    if (id) await db.collection("viajaJuntoEvents").doc(id).delete();
-    for (const uid of users) await auth.deleteUser(uid);
-    await db.terminate();
-  });
+};

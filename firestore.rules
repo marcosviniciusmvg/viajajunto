@@ -1,7 +1,75 @@
 rules_version = '2';
 service cloud.firestore {
- match /databases/{database}/documents {
-  // A rota Next.js valida o token e o papel antes de usar o Admin SDK.
-  match /{document=**} { allow read, write: if false; }
- }
+  match /databases/{database}/documents {
+    function verified() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    function owner(e) { return verified() && e.owner == request.auth.uid; }
+    function canEdit(e) {
+      return owner(e) || (verified() && request.auth.uid in e.members &&
+        e.get('access', {}).get(request.auth.uid, '') == 'editor');
+    }
+    // Somente consultas por endereço completo. Não existe listagem de usuários.
+    match /viajaJuntoProfiles/{email} {
+      allow get: if verified();
+      allow create, update: if verified() && request.auth.token.email.lower() == email
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid;
+    }
+    function validTrip(d) {
+      return d is map && d.keys().hasOnly(['categories','groups','entries','name'])
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 100
+        && d.categories is list && d.categories.size() <= 80
+        && d.groups is list && d.groups.size() <= 300
+        && d.entries is list && d.entries.size() <= 5000;
+    }
+    function synced(e,id) {
+      let k=e.get('key',null);
+      return k==null || getAfter(/databases/$(database)/documents/viajaJuntoLinks/$(k)).data ==
+        {'eventId':id,'data':e.data,'created':e.created,'days':e.days};
+    }
+    function validLink(e) {
+      return e.key==null || (e.key is string && e.key.matches('[a-f0-9]{48}')
+        && e.created == request.time && e.days in [7,30]);
+    }
+    match /viajaJuntoEvents/{id} {
+      allow read: if verified() && request.auth.uid in resource.data.members;
+      allow create: if owner(request.resource.data)
+        && request.resource.data.keys().hasOnly(['owner','members','roles','access','rev','data'])
+        && request.resource.data.members == [request.auth.uid]
+        && request.resource.data.roles == [] && request.resource.data.access == {}
+        && request.resource.data.rev == 1 && validTrip(request.resource.data.data);
+      function allowedChange(old,next) {
+        let changed=next.diff(old).affectedKeys();
+        return (canEdit(old) && changed.hasOnly(['data','rev']) && validTrip(next.data))
+          || (owner(old) && changed.hasOnly(['members','roles','access','rev'])
+            && next.owner in next.members && next.members is list
+            && next.access is map && next.roles is list)
+          || (owner(old) && changed.hasOnly(['key','created','days','rev','expiresAt'])
+            && validLink(next));
+      }
+      allow update: if verified() && request.resource.data.rev == resource.data.rev + 1
+        && allowedChange(resource.data,request.resource.data)
+        && synced(request.resource.data,id);
+    }
+    match /viajaJuntoLinks/{key} {
+      function current(id) {
+        return get(/databases/$(database)/documents/viajaJuntoEvents/$(id)).data;
+      }
+      function after(id) {
+        return getAfter(/databases/$(database)/documents/viajaJuntoEvents/$(id)).data;
+      }
+      function matches(link) {
+        let e=after(link.eventId);
+        return e.key==key && link.keys().hasOnly(['eventId','data','created','days'])
+          && link.data==e.data && link.created==e.created && link.days==e.days;
+      }
+      allow get: if current(resource.data.eventId).key == key
+        && request.time < resource.data.created + duration.value(resource.data.days,'d');
+      allow create: if owner(current(request.resource.data.eventId)) && matches(request.resource.data);
+      allow update: if resource.data.eventId == request.resource.data.eventId
+        && canEdit(current(resource.data.eventId)) && matches(request.resource.data);
+      allow delete: if owner(current(resource.data.eventId)) && after(resource.data.eventId).key != key;
+    }
+  }
 }

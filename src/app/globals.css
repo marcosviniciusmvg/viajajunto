@@ -1,3 +1,31 @@
+:root,
+.dark {
+  --background: 212 67% 9.4%;
+  --foreground: 210 40% 98%;
+  --card: 211 58% 13%;
+  --card-foreground: 210 40% 98%;
+  --popover: 211 58% 13%;
+  --popover-foreground: 210 40% 98%;
+  --primary: 162 76% 58%;
+  --primary-foreground: 212 67% 9.4%;
+  --secondary: 211 40% 20%;
+  --secondary-foreground: 210 40% 98%;
+  --muted: 211 40% 20%;
+  --muted-foreground: 215 28% 65%;
+  --accent: 205 47% 23%;
+  --accent-foreground: 210 40% 98%;
+  --destructive: 0 63% 31%;
+  --destructive-foreground: 210 40% 98%;
+  --border: 211 40% 20%;
+  --input: 211 40% 20%;
+  --ring: 162 76% 58%;
+  --chart-1: 162 76% 58%;
+  --chart-2: 212 100% 67%;
+  --chart-3: 38 100% 62%;
+  --chart-4: 217 61% 90%;
+  --chart-5: 217 51% 95%;
+  --radius: 0.75rem;
+}
 @tailwind utilities;
 * {
   box-sizing: border-box;
@@ -11,7 +39,7 @@ body {
     sans-serif;
   --mint: #42e5b4;
   --line: #233a55;
-  --card: #0e2235;
+  --panel: #0e2235;
   color-scheme: dark;
 }
 main,
@@ -120,7 +148,7 @@ em {
 .panel,
 .cards > div,
 dialog {
-  background: var(--card);
+  background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 17px;
   padding: 22px;
@@ -295,7 +323,7 @@ input[type="color"] {
 dialog footer {
   position: sticky;
   bottom: 0;
-  background: var(--card);
+  background: var(--panel);
   padding: 10px 0;
 }
 dialog .grid label {
