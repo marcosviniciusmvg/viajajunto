@@ -1,0 +1,26 @@
+{
+  "id": "/",
+  "name": "Viaja Junto",
+  "short_name": "Viaja Junto",
+  "description": "Organize eventos e divida despesas por pessoa, casal ou família.",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#081728",
+  "theme_color": "#081728",
+  "icons": [
+    {
+      "src": "/vj-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/vj-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -6,6 +6,7 @@ import { createEvent } from "@/firebase/events";
 import { local } from "@/firebase";
 import { parseBR } from "@/lib/date";
 import { AppHeader } from "./AppHeader";
+import { InstallApp } from "./InstallApp";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SummaryCards } from "@/components/SummaryCards";
@@ -343,6 +344,7 @@ export default function EventDashboard() {
               )}
             </form>
           </div>
+          <InstallApp />
         </div>
       </main>
     );

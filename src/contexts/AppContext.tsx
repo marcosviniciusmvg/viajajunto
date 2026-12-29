@@ -17,6 +17,7 @@ import {
   sendEmailVerification,
   type User,
 } from "firebase/auth";
+import { InstallProvider } from "@/components/InstallApp";
 import { client } from "@/firebase";
 import { registerProfile } from "@/firebase/events";
 const actions = {
@@ -75,7 +76,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
   return (
     <Context.Provider value={{ ...session, ...actions }}>
-      {children}
+      <InstallProvider>{children}</InstallProvider>
     </Context.Provider>
   );
 }

@@ -1,3 +1,4 @@
+import { InstallApp } from "./InstallApp";
 import { Button } from "./ui/button";
 import { useApp } from "@/contexts/AppContext";
 import { local } from "@/firebase";
@@ -18,6 +19,7 @@ export function AppHeader({
           ) : user ? (
             <>
               <small>{user.email}</small>
+              <InstallApp />
               <Button onClick={() => run(logout)}>Sair</Button>
             </>
           ) : null}
