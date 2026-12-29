@@ -1,15 +1,10 @@
 import { Button } from "./ui/button";
 import { useApp } from "@/contexts/AppContext";
 import { local } from "@/firebase";
-import type { ReactNode } from "react";
 export function AppHeader({
-  open,
   run,
-  google,
 }: {
-  open: (name: "Entrar" | "Criar conta") => void;
   run: (action: () => Promise<unknown>) => Promise<void>;
-  google: ReactNode;
 }) {
   const { user, guest, logout } = useApp();
   return (
@@ -25,15 +20,7 @@ export function AppHeader({
               <small>{user.email}</small>
               <Button onClick={() => run(logout)}>Sair</Button>
             </>
-          ) : (
-            <>
-              {google}
-              <Button onClick={() => open("Entrar")}>Entrar</Button>
-              <Button className="primary" onClick={() => open("Criar conta")}>
-                Criar conta
-              </Button>
-            </>
-          )}
+          ) : null}
         </section>
       </div>
     </header>

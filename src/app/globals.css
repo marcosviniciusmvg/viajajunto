@@ -330,3 +330,205 @@ dialog .grid label {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+.login {
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  padding: 28px 0;
+}
+.login > div {
+  width: min(100%, 410px);
+  min-width: 0;
+  text-align: center;
+}
+.login img {
+  margin: 0 auto 16px;
+  max-width: 90%;
+}
+.login .panel {
+  margin: 14px 0;
+  padding: clamp(16px, 5vw, 30px);
+}
+.login button {
+  width: 100%;
+  min-height: 44px;
+}
+.login h1 {
+  font-size: 22px;
+  margin: 22px 0 12px;
+}
+.login form {
+  text-align: left;
+}
+.login label {
+  margin: 14px 0;
+}
+.login input,
+.quota input {
+  font-size: 16px;
+}
+.login .primary {
+  margin: 8px 0;
+}
+.login [role="alert"] {
+  color: #ffcf85;
+}
+.modes {
+  display: flex;
+  gap: 6px;
+}
+.modes [aria-pressed="true"] {
+  border-color: var(--mint);
+  color: var(--mint);
+}
+.divider {
+  font-size: 13px;
+  margin: 16px 0;
+}
+.guide {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.quota {
+  min-width: 0;
+  margin: 8px 0;
+}
+.quota > div {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.quota input {
+  appearance: textfield;
+  min-width: 50px;
+  text-align: center;
+  padding: 4px;
+  margin: 0;
+}
+.quota input::-webkit-inner-spin-button {
+  appearance: none;
+}
+.quota button {
+  flex: 0 0 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--mint);
+  font-size: 21px;
+}
+.quotaList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 14px;
+}
+.quota label {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 700px) {
+  nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+  nav button {
+    padding: 4px;
+    min-width: 0;
+    font-size: clamp(11px, 3.3vw, 14px);
+    height: 44px;
+  }
+  dialog input,
+  dialog select {
+    font-size: 16px;
+  }
+  dialog .grid,
+  .quotaList {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .quota {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  .quota > div {
+    width: 148px;
+    flex: none;
+  }
+  .quota label {
+    font-size: 13px;
+  }
+  .cards > div,
+  header section,
+  section,
+  .row {
+    min-width: 0;
+    max-width: 100%;
+  }
+  header small,
+  h1 {
+    overflow-wrap: anywhere;
+  }
+  dialog {
+    max-height: 90dvh;
+    padding: 14px;
+  }
+  .scroll td:first-child,
+  .scroll th:first-child {
+    position: sticky;
+    left: 0;
+    background: var(--panel);
+    white-space: normal;
+    min-width: 96px;
+    max-width: 130px;
+    overflow-wrap: anywhere;
+  }
+}
+
+.login img,
+.login small {
+  display: block;
+}
+.login small {
+  margin: 0 auto 14px;
+}
+@media (max-width: 380px) {
+  .quota {
+    display: block;
+  }
+  .quota > div {
+    width: 100%;
+  }
+  .quota label {
+    margin: 5px 0;
+  }
+  .quota {
+    margin: 12px 0;
+  }
+  .cards b {
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 700px) {
+  header img {
+    width: 174px;
+    height: auto;
+  }
+  header section {
+    gap: 6px;
+  }
+  header section small:first-child:not(:last-child) {
+    flex-basis: 100%;
+  }
+  dialog footer {
+    z-index: 2;
+  }
+  dialog footer button {
+    min-height: 44px;
+  }
+  nav button {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .quotaList {
+    gap: 0;
+  }
+}

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useApp } from "@/contexts/AppContext";
-import { demo, type View } from "@/lib/calc";
+import { type View } from "@/lib/calc";
 import {
   listEvents,
   readEvent,
@@ -9,12 +9,16 @@ import {
   type Change,
 } from "@/firebase/events";
 
-const blank: View = { data: demo, rev: 0 };
+const blank: View = {
+  data: { name: "", groups: [], entries: [], categories: [] },
+  rev: 0,
+};
 export function useEvents() {
   const { user, ready: authReady, guest, error } = useApp();
   const [events, setEvents] = useState<{ id: string; name: string }[]>([]);
   const [id, setId] = useState(""),
     [view, setView] = useState(blank);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [notice, note] = useState(""),
     [ready, setReady] = useState(false);
   const generation = useRef(0);
@@ -31,6 +35,7 @@ export function useEvents() {
   useEffect(() => {
     if (!authReady) return;
     setReady(false);
+    setLoadFailed(false);
     setId("");
     setEvents([]);
     setView(blank);
@@ -57,9 +62,10 @@ export function useEvents() {
     else
       refresh()
         .catch(() => {
+          if (active) setLoadFailed(true);
           if (active)
             note(
-              "Falha ao carregar eventos. Verifique a conexão e as regras do Firestore.",
+              "Login concluído. Não foi possível carregar os eventos. Verifique a conexão e as permissões do Firestore.",
             );
         })
         .finally(() => {
@@ -89,5 +95,5 @@ export function useEvents() {
     await changeEvent(id, view.rev, action);
     await refresh(id);
   }
-  return { events, id, view, notice, note, refresh, change, ready };
+  return { loadFailed, events, id, view, notice, note, refresh, change, ready };
 }
