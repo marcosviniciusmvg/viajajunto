@@ -239,6 +239,8 @@ export default function Page() {
       if (modal === "Lançamento") {
         if (!/^\d+([,.]\d{1,2})?$/.test(val("value")))
           throw Error("Informe o valor como 125,50.");
+        if (Number(val("value").replace(",", ".")) <= 0)
+          throw Error("O valor precisa ser maior que zero. Se houver desconto, informe o valor líquido.");
         data.entries[entry ? index : d.entries.length] = {
           name,
           date: val("date"),
