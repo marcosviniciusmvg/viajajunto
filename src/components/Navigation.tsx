@@ -1,0 +1,148 @@
+import { useRef } from "react";
+import {
+  LayoutDashboard,
+  Receipt,
+  Users,
+  ArrowLeftRight,
+  Tags,
+  KeyRound,
+  BookOpen,
+  Info,
+  CircleUserRound,
+  Menu,
+  X,
+} from "lucide-react";
+import { Button } from "./ui/button";
+import { useApp } from "@/contexts/AppContext";
+import { InstallApp } from "./InstallApp";
+const sections = [
+  "Resumo",
+  "Lançamentos",
+  "Cotas",
+  "Acertos",
+  "Categorias",
+  "Acessos",
+];
+const icons = [LayoutDashboard, Receipt, Users, ArrowLeftRight, Tags, KeyRound];
+export function LoadingScreen() {
+  return (
+    <main className="loading" role="status">
+      <img width="84" height="84" src="/vj-192.png" alt="" />
+      Carregando Viaja Junto…
+    </main>
+  );
+}
+export function EventNav({
+  tab,
+  setTab,
+  owner,
+}: {
+  tab: number;
+  setTab: (i: number) => void;
+  owner: boolean;
+}) {
+  return (
+    <nav aria-label="Evento">
+      {sections.slice(0, owner ? 6 : 5).map((label, i) => {
+        const Icon = icons[i];
+        return (
+          <Button
+            key={label}
+            aria-current={tab === i ? "page" : undefined}
+            className={tab === i ? "active" : ""}
+            onClick={() => setTab(i)}
+          >
+            <Icon aria-hidden="true" />
+            {label}
+          </Button>
+        );
+      })}
+      <small>Viaja Junto · v{process.env.APP_VERSION}</small>
+    </nav>
+  );
+}
+const help = [
+  [
+    "Como começar?",
+    "Crie um evento. Em Cotas, adicione pessoas, casais ou famílias. Em Categorias, defina o que o grupo vai dividir.",
+  ],
+  [
+    "Como excluir alguém do churrasco?",
+    "Em Categorias, edite Churrasco e deixe a cota dessa pessoa em zero. As cotas de bebidas e das outras categorias continuam iguais. Quem pagou pode receber mesmo com cota zero.",
+  ],
+  [
+    "Como dividir o aluguel por dias?",
+    "Use uma cota por dia de cada grupo. Para cobrar por pessoa e por dia, multiplique a quantidade de pessoas pelos dias. Uma família de 3 pessoas por 2 dias fica com 6 cotas. Alterações recalculam todos os lançamentos da categoria.",
+  ],
+  [
+    "Como registrar um acerto?",
+    "Em Acertos, confira quem paga a quem. Registre a transferência só depois do pagamento. Acertos reduzem o saldo pendente sem aumentar as despesas.",
+  ],
+  [
+    "Quem pode alterar o evento?",
+    "O proprietário gerencia Acessos. O editor pode alterar os dados. O leitor apenas consulta. Para receber acesso por e-mail, a pessoa precisa entrar antes com a conta verificada.",
+  ],
+  [
+    "Como compartilhar sem cadastro?",
+    "Em Acessos, gere um link de leitura por 7 ou 30 dias. Qualquer pessoa com o link poderá consultar os lançamentos até a expiração ou revogação. Gerar outro link invalida o anterior.",
+  ],
+];
+export function AccountMenu({ exit }: { exit: () => void }) {
+  const { user } = useApp();
+  const panel = useRef<HTMLDialogElement>(null);
+  return (
+    <>
+      <Button aria-haspopup="dialog" onClick={() => panel.current?.showModal()}>
+        <Menu aria-hidden="true" />
+        Menu
+      </Button>
+      <dialog className="account" ref={panel} aria-label="Menu da conta">
+        <div className="row">
+          <h2>
+            <CircleUserRound />
+            Meu perfil
+          </h2>
+          <Button aria-label="Fechar" onClick={() => panel.current?.close()}>
+            <X />
+          </Button>
+        </div>
+        {user?.displayName && <b>{user.displayName}</b>}
+        <p>
+          {user?.email}
+          <br />
+          {user?.emailVerified ? "E-mail verificado" : "Verificação pendente"}
+        </p>
+        <section>
+          <InstallApp />
+          <Button
+            onClick={() => {
+              panel.current?.close();
+              exit();
+            }}
+          >
+            Sair
+          </Button>
+        </section>
+        <h2>
+          <BookOpen />
+          Ajuda
+        </h2>
+        {help.map(([question, answer]) => (
+          <details key={question}>
+            <summary>{question}</summary>
+            <p>{answer}</p>
+          </details>
+        ))}
+        <h2>
+          <Info />
+          Sobre o Viaja Junto
+        </h2>
+        <p>
+          Divisão de despesas para viagens, festas e encontros. Os valores são
+          distribuídos por cotas e os centavos são compensados no total.
+        </p>
+        <small>Versão {process.env.APP_VERSION}</small>
+      </dialog>
+    </>
+  );
+}

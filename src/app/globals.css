@@ -532,3 +532,114 @@ dialog .grid label {
     gap: 0;
   }
 }
+
+.loading {
+  min-height: 95svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 16px;
+  color: var(--mint);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .loading img {
+    animation: breathe 1.4s ease-in-out infinite alternate;
+  }
+}
+@keyframes breathe {
+  to {
+    opacity: 0.55;
+    transform: scale(0.9);
+  }
+}
+.account {
+  overflow-wrap: anywhere;
+  max-height: 90dvh;
+}
+.account h2 {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  margin: 22px 0 10px;
+}
+.account .row h2 {
+  margin: 0;
+}
+.account h2 svg {
+  color: var(--mint);
+  width: 20px;
+}
+.account details {
+  border-bottom: 1px solid var(--line);
+}
+.account summary {
+  cursor: pointer;
+  padding: 13px 0;
+  font-weight: 600;
+}
+.workspace {
+  width: min(1340px, 94%);
+  margin: auto;
+}
+.workspace main {
+  width: 100%;
+  min-width: 0;
+}
+.workspace nav {
+  gap: 5px;
+}
+.workspace nav button {
+  justify-content: flex-start;
+  height: 44px;
+}
+@media (min-width: 961px) {
+  .workspace.has-event {
+    display: grid;
+    grid-template-columns: 192px minmax(0, 1fr);
+    gap: 28px;
+  }
+  .workspace nav {
+    align-self: start;
+    position: sticky;
+    top: 20px;
+    display: grid;
+    grid-template-columns: 1fr;
+    margin-top: 32px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    padding: 10px;
+    border-radius: 16px;
+  }
+  .workspace nav small {
+    padding: 14px 10px;
+    color: #89a3bb;
+  }
+  .workspace nav button {
+    gap: 12px;
+    border-radius: 9px;
+  }
+  .workspace nav .active {
+    box-shadow: inset 3px 0 var(--mint);
+    background: #153b41;
+  }
+}
+@media (max-width: 960px) {
+  .workspace nav {
+    margin: 16px 0 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .workspace nav small,
+  .workspace nav svg {
+    display: none;
+  }
+  .workspace nav button {
+    justify-content: center;
+    padding: 3px;
+    min-width: 0;
+  }
+  .workspace nav + main {
+    padding-top: 16px;
+  }
+}

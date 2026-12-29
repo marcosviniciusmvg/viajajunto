@@ -40,11 +40,13 @@ function createReleaseZip({ projectRoot, generatedAt = new Date() }) {
       ? 'Ferramenta ZIP não encontrada. No Linux/macOS, instale o comando zip.'
       : `Não foi possível gerar o ZIP: ${result.error?.message || result.stderr || result.stdout}`);
   }
+  require('./verify-zip.cjs').verifyZip(archivePath, exportPath);
   return archivePath;
 }
 
 if (require.main === module) {
   try {
+    require('./check-release.cjs').checkRelease(path.resolve(__dirname,'..'));
     const archive = createReleaseZip({ projectRoot: path.resolve(__dirname, '..') });
     console.log(`\nZIP para upload na HostGator: ${archive}`);
     console.log('O index.html está na raiz do ZIP. Extraia na pasta do site.\n');

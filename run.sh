@@ -27,7 +27,7 @@ estático, gera o ZIP em releases/ e abre http://localhost:3000 para teste.
   --skip-install  Usa as dependências já instaladas.
   --no-open       Não abre o navegador automaticamente.
   --emulators     Inicia Auth e Firestore locais com backup na saída.
-  --check         Verifica tipos e rateio.
+  --check         Verifica tipos, rateio, instalação, servidor, ZIP e documentação.
   --release       Valida, compila e gera o ZIP sem abrir o servidor.
   --help          Mostra esta ajuda.
 
@@ -135,6 +135,7 @@ if [[ -n "$deploy_mode" ]]; then
     "node scripts/test-firestore.cjs"
 fi
 
+if [[ -z "$deploy_mode" ]]; then npm run check; fi
 printf '\nCompilando a versão estática...\n'
 npm run build
 [[ -f out/index.html ]] || fail 'O build não gerou out/index.html.'

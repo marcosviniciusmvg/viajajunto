@@ -6,11 +6,12 @@
     "build": "next build",
     "start": "node scripts/serve-static.cjs 3000 --no-open",
     "typecheck": "tsc --noEmit",
-    "test": "node --test tests/*.mjs",
+    "test": "node --test tests/*.mjs tests/*.test.cjs",
     "test:firebase": "node scripts/verify-emulator.cjs",
     "check": "npm run typecheck && npm test",
     "release": "npm run check && npm run build && node scripts/package-static.cjs",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "check:release": "node scripts/check-release.cjs"
   },
   "dependencies": {
     "firebase": "11.9.1",

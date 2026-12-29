@@ -69,6 +69,32 @@ export async function readEvent(id: string): Promise<View> {
   const event = (
     await getDocFromServer(doc(events(), id))
   ).data() as EventRecord;
+  return toView(event, uid);
+}
+export type EventItem = { id: string; name: string; view: () => View };
+export function watchEvents(
+  uid: string,
+  show: (items: EventItem[]) => void,
+  fail: () => void,
+) {
+  return onSnapshot(
+    query(events(), where("members", "array-contains", uid)),
+    { includeMetadataChanges: true },
+    (snapshot) => {
+      if (snapshot.metadata.fromCache || snapshot.metadata.hasPendingWrites)
+        return;
+      show(
+        snapshot.docs.map((item) => ({
+          id: item.id,
+          name: String(item.get("data.name")),
+          view: () => toView(item.data() as EventRecord, uid),
+        })),
+      );
+    },
+    fail,
+  );
+}
+function toView(event: EventRecord, uid: string): View {
   if (!event) throw Error("Evento indisponível.");
   validate(event.data);
   const owner = event.owner === uid;
@@ -135,7 +161,9 @@ export async function changeEvent(id: string, rev: number, change: Change) {
   await runTransaction(database(), async (tx) => {
     const e = (await tx.get(ref)).data() as EventRecord;
     if (!e || e.rev !== rev)
-      throw Error("O evento mudou. Recarregue a página antes de editar.");
+      throw Error(
+        "O evento mudou. Confira os dados atualizados antes de editar.",
+      );
     if (change.op === "save") {
       validate(change.data, e.data);
       tx.update(ref, { data: change.data, rev: rev + 1 });

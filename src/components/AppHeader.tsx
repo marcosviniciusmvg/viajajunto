@@ -1,5 +1,5 @@
-import { InstallApp } from "./InstallApp";
-import { Button } from "./ui/button";
+import { AccountMenu } from "./Navigation";
+
 import { useApp } from "@/contexts/AppContext";
 import { local } from "@/firebase";
 export function AppHeader({
@@ -17,11 +17,7 @@ export function AppHeader({
           {guest ? (
             <small>Somente leitura</small>
           ) : user ? (
-            <>
-              <small>{user.email}</small>
-              <InstallApp />
-              <Button onClick={() => run(logout)}>Sair</Button>
-            </>
+            <AccountMenu exit={() => run(logout)} />
           ) : null}
         </section>
       </div>

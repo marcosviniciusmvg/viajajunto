@@ -1,81 +1,54 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useApp } from "@/contexts/AppContext";
-import { type View } from "@/lib/calc";
-import {
-  listEvents,
-  readEvent,
-  changeEvent,
-  watchLink,
-  type Change,
-} from "@/firebase/events";
-
+import { useEventList } from "./useEventList";
+import type { View } from "@/lib/calc";
+import { watchLink, changeEvent, type Change } from "@/firebase/events";
 const blank: View = {
   data: { name: "", groups: [], entries: [], categories: [] },
   rev: 0,
 };
 export function useEvents() {
   const { user, ready: authReady, guest, error } = useApp();
-  const [events, setEvents] = useState<{ id: string; name: string }[]>([]);
-  const [id, setId] = useState(""),
-    [view, setView] = useState(blank);
-  const [loadFailed, setLoadFailed] = useState(false);
-  const [notice, note] = useState(""),
-    [ready, setReady] = useState(false);
-  const generation = useRef(0);
-  const refresh = useCallback(async (selected = "") => {
-    const epoch = ++generation.current;
-    const list = await listEvents();
-    const current = list.find((e) => e.id === selected) ?? list[0];
-    const v = current ? await readEvent(current.id) : blank;
-    if (epoch !== generation.current) return;
-    setEvents(list);
-    setId(current?.id ?? "");
-    setView(v);
-  }, []);
-  useEffect(() => {
-    if (!authReady) return;
-    setReady(false);
-    setLoadFailed(false);
-    setId("");
-    setEvents([]);
-    setView(blank);
-    note(error ?? "");
-    if (guest) {
-      const invalid = () => {
-        setView(blank);
-        note(
-          "Link inválido, expirado ou revogado. Solicite outro ao proprietário.",
-        );
-        setReady(true);
-      };
-      return watchLink(
-        location.hash.slice(1),
-        (v) => {
-          setView(v);
-          setReady(true);
-        },
-        invalid,
-      );
+  const uid = authReady && !guest && user?.emailVerified ? user.uid : "";
+  const { state, select } = useEventList(uid);
+  const [shared, setShared] = useState<View>();
+  const [message, note] = useState("");
+  const [expired, setExpired] = useState("");
+  const events = state?.items ?? [];
+  const id = state?.selected ?? "";
+  const item = events.find((e) => e.id === id);
+  const current = useMemo(() => {
+    try {
+      return item?.view();
+    } catch {
+      return undefined;
     }
+  }, [item]);
+  const loadFailed = !!state?.failed || !!(item && !current);
+  const view = guest ? (shared ?? blank) : (current ?? blank);
+  const ready =
+    authReady && (guest ? !!shared : !uid || (!!state && (!id || !!item)));
+  useEffect(() => {
+    note("");
+    setExpired("");
+  }, [user, guest]);
+  useEffect(() => {
+    if (!guest) return;
     let active = true;
-    if (!user?.emailVerified) setReady(true);
-    else
-      refresh()
-        .catch(() => {
-          if (active) setLoadFailed(true);
-          if (active)
-            note(
-              "Login concluído. Não foi possível carregar os eventos. Verifique a conexão e as permissões do Firestore.",
-            );
-        })
-        .finally(() => {
-          if (active) setReady(true);
-        });
+    const stop = watchLink(
+      location.hash.slice(1),
+      (v) => {
+        if (active) setShared(v);
+      },
+      () => {
+        if (active) setShared(blank);
+      },
+    );
     return () => {
       active = false;
-      generation.current++;
+      stop?.();
     };
-  }, [authReady, user, guest, refresh, error]);
+  }, [guest]);
   useEffect(() => {
     const end = view.expiresAt;
     if (!end || (!guest && !view.key)) return;
@@ -83,17 +56,30 @@ export function useEvents() {
     function tick() {
       const left = end! - Date.now();
       if (left > 0) timer = setTimeout(tick, Math.min(left, 3600000));
-      else if (guest) {
-        setView(blank);
-        note("Link expirado. Solicite outro ao proprietário.");
-      } else setView((v) => ({ ...v, key: undefined }));
+      else if (guest) setShared(blank);
+      else setExpired(view.key!);
     }
     tick();
     return () => clearTimeout(timer);
-  }, [view, guest]);
+  }, [guest, view.key, view.expiresAt]);
+  const notice =
+    guest && !view.rev
+      ? "Link inválido, expirado ou revogado. Solicite outro ao proprietário."
+      : loadFailed
+        ? "Login concluído. Não foi possível carregar os eventos. Verifique a conexão e as permissões do Firestore."
+        : message || error || "";
   async function change(action: Change) {
     await changeEvent(id, view.rev, action);
-    await refresh(id);
   }
-  return { loadFailed, events, id, view, notice, note, refresh, change, ready };
+  return {
+    loadFailed,
+    events,
+    id: loadFailed ? "" : id,
+    view: expired && view.key === expired ? { ...view, key: undefined } : view,
+    notice,
+    note,
+    select,
+    change,
+    ready,
+  };
 }

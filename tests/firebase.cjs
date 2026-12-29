@@ -40,6 +40,7 @@ module.exports = async function () {
     registerProfile,
     listEvents,
     watchLink,
+    watchEvents,
   } = require("../.cache/sdk/firebase/events");
   const auth = client(),
     pw = crypto.randomUUID();
@@ -88,10 +89,37 @@ module.exports = async function () {
     await enter(editor);
     assert.equal((await listEvents())[0].id, id);
     assert.equal((await readEvent(id)).access, "editor");
+    let unsubscribe;
+    const updated = new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        unsubscribe();
+        reject(Error("Sem atualização em tempo real"));
+      }, 8000);
+      unsubscribe = watchEvents(
+        auth.currentUser.uid,
+        (items) => {
+          const item = items.find((i) => i.id === id);
+          if (item?.view().rev === 4) {
+            clearTimeout(timer);
+            unsubscribe();
+            resolve(item.view().data.name);
+          }
+        },
+        () => {
+          clearTimeout(timer);
+          reject(Error("Falha ao observar eventos"));
+        },
+      );
+    });
     await changeEvent(id, 3, {
       op: "save",
       data: { ...demo, name: "Viagem atualizada" },
     });
+    assert.equal(await updated, "Viagem atualizada");
+    await assert.rejects(
+      changeEvent(id, 3, { op: "save", data: demo }),
+      /evento mudou/,
+    );
     await signOut(auth);
     assert.equal((await open(key)).data.name, "Viagem atualizada");
     await enter(owner);

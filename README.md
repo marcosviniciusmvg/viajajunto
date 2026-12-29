@@ -27,3 +27,7 @@ Consulte [arquitetura e acesso](docs/blueprint.md) e [execução, backups e publ
 ## Identidade
 
 A [marca vetorial](marca/viaja-junto.svg) combina as três pessoas do Joga Junto com uma bússola central. Os arquivos para o navegador ficam em public e src/app/icon.svg.
+
+## Manutenção
+
+Consulte o [padrão dos projetos e roteiro de publicação](docs/padrao-projetos.md) e o [guia da marca](marca/guia.md). O menu reúne perfil, instalação, ajuda e versão. O evento selecionado é lembrado por conta neste navegador.
