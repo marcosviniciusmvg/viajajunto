@@ -142,7 +142,7 @@ export function SummaryCards({
         {rows.length} {rows.length === 1 ? "grupo" : "grupos"}
       </small>
       <div>
-        <button onClick={() => go(7)}>Relatório por categoria ›</button>
+        <button onClick={() => go(7)}>Relatório geral ›</button>
       </div>
     </div>
   );

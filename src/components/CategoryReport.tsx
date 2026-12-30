@@ -17,7 +17,10 @@ export function CategoryReport({
   ReturnType<typeof calculate>,
   "rows" | "totals" | "total"
 >) {
-  const [mode, setMode] = useState("summary");
+  const [mode, setMode] = useState("matrix");
+  const [quotas, showQuotas] = useState(false);
+  const sum = (key: "paid" | "settled" | "balance") =>
+    rows.reduce((s, r) => s + r[key], 0);
   const cats = d.categories
     .map((c, j) => ({ ...c, j, ...totals[j] }))
     .filter((c) => c.value > 0);
@@ -34,10 +37,10 @@ export function CategoryReport({
   return (
     <section className="panel categoryReport">
       <div className="row">
-        <h2>Relatório por categoria</h2>
+        <h2>Relatório geral</h2>
         <button onClick={() => go(0)}>Resumo ›</button>
       </div>
-      {!cats.length ? (
+      {!cats.length && !d.entries.length ? (
         <p>O relatório aparece após a primeira despesa.</p>
       ) : (
         <>
@@ -47,8 +50,8 @@ export function CategoryReport({
               value={cat || matrix ? mode : "summary"}
               onChange={(e) => setMode(e.target.value)}
             >
+              <option value="matrix">Todos os grupos e categorias</option>
               <option value="summary">Resumo por categoria</option>
-              <option value="matrix">Grupos por categoria</option>
               <optgroup label="Detalhes da categoria">
                 {cats.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -75,10 +78,20 @@ export function CategoryReport({
               </p>
             </>
           ) : matrix ? (
-            <p>
-              Veja a parte de cada grupo nas despesas. Deslize a tabela para
-              conferir as demais colunas.
-            </p>
+            <>
+              <label className="quotaToggle">
+                <input
+                  type="checkbox"
+                  checked={quotas}
+                  onChange={(e) => showQuotas(e.target.checked)}
+                />
+                Mostrar cotas
+              </label>
+              <small>
+                Deslize a tabela para conferir o saldo de cada grupo. Toque em
+                uma categoria para ver os detalhes.
+              </small>
+            </>
           ) : (
             <p>
               Toque no nome de uma categoria para ver como ela foi dividida.
@@ -111,7 +124,10 @@ export function CategoryReport({
                             </button>
                           </th>
                         ))}
-                        <th scope="col">Total</th>
+                        <th scope="col">Total da parte</th>
+                        <th scope="col">Pago direto</th>
+                        <th scope="col">Acertos</th>
+                        <th scope="col">Saldo</th>
                       </>
                     )}
                   </tr>
@@ -144,9 +160,44 @@ export function CategoryReport({
                           {cats.map((c) => (
                             <td key={c.id}>
                               {r.weights[c.j] ? money(r.parts[c.j]) : "—"}
+                              {quotas && (
+                                <small>
+                                  {r.weights[c.j]}{" "}
+                                  {r.weights[c.j] === 1 ? "cota" : "cotas"}
+                                </small>
+                              )}
                             </td>
                           ))}
                           <td>{money(r.due)}</td>
+                          <td>
+                            {r.paid ? (
+                              <b className="expenseAmount">{money(r.paid)}</b>
+                            ) : (
+                              "—"
+                            )}
+                          </td>
+                          <td>
+                            {r.settled ? (
+                              <b className="settledAmount">
+                                {r.settled > 0 ? "+" : "−"}
+                                {money(Math.abs(r.settled))}
+                              </b>
+                            ) : (
+                              "—"
+                            )}
+                          </td>
+                          <td>
+                            <b>
+                              {r.balance
+                                ? money(Math.abs(r.balance))
+                                : "Em dia"}
+                            </b>
+                            {!!r.balance && (
+                              <small>
+                                {r.balance > 0 ? "A receber" : "A pagar"}
+                              </small>
+                            )}
+                          </td>
                         </>
                       )}
                     </tr>
@@ -164,9 +215,19 @@ export function CategoryReport({
                     ) : (
                       <>
                         {cats.map((c) => (
-                          <td key={c.id}>{money(c.value)}</td>
+                          <td key={c.id}>
+                            {money(c.value)}
+                            {quotas && (
+                              <small>
+                                {c.count} {c.count === 1 ? "cota" : "cotas"}
+                              </small>
+                            )}
+                          </td>
                         ))}
                         <td>{money(total)}</td>
+                        <td>{money(sum("paid"))}</td>
+                        <td>{money(sum("settled"))}</td>
+                        <td>{money(sum("balance"))}</td>
                       </>
                     )}
                   </tr>
@@ -206,10 +267,8 @@ export function CategoryReport({
               </table>
             )}
           </div>
-          {(cat || matrix) && (
-            <button onClick={() => setMode("summary")}>
-              ‹ Todas as categorias
-            </button>
+          {!matrix && (
+            <button onClick={() => setMode("matrix")}>‹ Relatório geral</button>
           )}
           {cats.some((c) => c.value % c.count !== 0) && (
             <small>
@@ -217,9 +276,32 @@ export function CategoryReport({
               colunas.
             </small>
           )}
-          <p>
-            Os acertos alteram o saldo de cada grupo e não entram nas despesas.
-          </p>
+          {matrix ? (
+            <>
+              <p>
+                Em Acertos, o sinal + indica que o grupo enviou mais do que
+                recebeu. O sinal − indica que recebeu mais do que enviou.
+              </p>
+              <details>
+                <summary>Como ler o saldo?</summary>
+                <p>
+                  Some as despesas pagas pelo grupo e os acertos enviados.
+                  Desconte os acertos recebidos e a parte do grupo nas despesas.
+                  Se sobrar, o grupo recebe. Se faltar, paga.
+                </p>
+                <p>
+                  O saldo total é zero porque a soma dos valores a pagar é igual
+                  à soma dos valores a receber. Consulte as linhas dos grupos
+                  para ver o que ainda está pendente.
+                </p>
+              </details>
+            </>
+          ) : (
+            <p>
+              Os acertos alteram o saldo de cada grupo e não entram nas
+              despesas.
+            </p>
+          )}
           <button onClick={() => go(3)}>Ver acertos ›</button>
         </>
       )}

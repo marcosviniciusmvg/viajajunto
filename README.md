@@ -14,9 +14,9 @@ Aplicativo para dividir despesas de viagens, festas e encontros. Next.js exporta
 
 O link é de consulta. O navegador lembra o grupo por evento quando o armazenamento local está disponível. Um link individual abre o grupo indicado, mas **qualquer pessoa com o link pode consultar os demais grupos**. Compartilhe apenas com quem pode ver o evento inteiro.
 
-## Relatório por categoria
+## Relatório geral
 
-Abra o relatório pelo menu ou pelo total do evento no Resumo. A tabela inclui categorias com despesas, mesmo se desativadas depois. Toque no nome para conferir cotas, parte e pagamento direto. Selecione **Grupos por categoria** para comparar as partes de todas as pessoas, casais e famílias. Os acertos entram no saldo geral, sem vínculo com uma categoria.
+Abra o relatório pelo menu ou pelo total do evento no Resumo. A tabela inclui categorias com despesas, mesmo se desativadas depois. Toque no nome para conferir cotas, parte e pagamento direto. A tabela inicial mostra todos os grupos, independentemente da seleção no painel. Ative **Mostrar cotas** para vê-las junto aos valores. O saldo de cada grupo soma o que pagou diretamente e os acertos líquidos (enviados menos recebidos) e desconta sua parte nas despesas. Acertos entre os grupos somam zero.
 
 No seletor de eventos, escolha **＋ Novo evento** para criar outro. No menu, toque em **Ajuda** para abrir as perguntas frequentes. Toque fora do menu para fechá-lo.
 

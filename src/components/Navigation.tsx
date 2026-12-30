@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import {
+  Table2,
   LayoutDashboard,
   Receipt,
   Users,
@@ -72,6 +73,14 @@ export function EventNav({
           </Button>
         );
       })}
+      <Button
+        aria-current={tab === 7 ? "page" : undefined}
+        className={tab === 7 ? "extraNav active" : "extraNav"}
+        onClick={() => setTab(7)}
+      >
+        <Table2 aria-hidden="true" />
+        Relatório geral
+      </Button>
       {add && (
         <Button
           className="addEntry primary"
@@ -89,7 +98,7 @@ export function EventNav({
 const help = [
   [
     "Como conferir a divisão de uma despesa?",
-    "Abra Relatório por categoria no menu ou no resumo do evento. Escolha uma categoria para ver cotas, partes e pagamentos diretos. Em Grupos por categoria, compare as partes de todos. Os acertos aparecem na aba Acertos.",
+    "Abra Relatório geral no menu ou no resumo do evento. Escolha uma categoria para ver cotas, partes e pagamentos diretos. A tabela inicial compara todos os grupos. Ative Mostrar cotas para conferir a divisão.",
   ],
   [
     "Como escolher as categorias da viagem?",
@@ -189,7 +198,7 @@ export function AccountMenu({
                 go(7);
               }}
             >
-              Relatório por categoria
+              Relatório geral
             </Button>
             {[4, ...(owner ? [6, 5] : [])].map((i) => (
               <Button

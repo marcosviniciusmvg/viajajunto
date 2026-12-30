@@ -1492,3 +1492,27 @@ dialog.faqPage {
     max-width: 108px;
   }
 }
+
+.categoryReport .quotaToggle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.categoryReport .quotaToggle input {
+  width: 19px;
+  height: 19px;
+  margin: 0;
+  accent-color: var(--sunset);
+}
+.categoryReport td small {
+  color: #c4dff9;
+  font-size: 12px;
+}
+.categoryReport tbody tr:hover td {
+  background: #173b60;
+}
+.categoryReport details {
+  margin-bottom: 14px;
+}
