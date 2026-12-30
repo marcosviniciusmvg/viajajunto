@@ -158,20 +158,20 @@ export function SummaryCards({
   const paid = (
     <>
       <div className="pair">
-        <span>Você já pagou em despesas</span>
+        <span>Despesas pagas diretamente</span>
         <b className={(g?.paid ?? 0) ? "expenseAmount" : undefined}>
           {money(g?.paid ?? 0)}
         </b>
       </div>
       {sent > 0 && (
         <div className="pair">
-          <span>Transferências realizadas</span>
+          <span>Acertos enviados</span>
           <b className={"settledAmount"}>{money(sent)}</b>
         </div>
       )}
       {received > 0 && (
         <div className="pair">
-          <span>Transferências recebidas</span>
+          <span>Acertos recebidos</span>
           <b className={"settledAmount"}>{money(received)}</b>
         </div>
       )}
@@ -253,22 +253,25 @@ export function SummaryCards({
                   <details>
                     <summary>Como chegamos a esse valor?</summary>
                     <div className="personalBill">
-                      {paid}
                       <div className="pair">
-                        <span>Sua parte nas despesas</span>
+                        <span>Minha parte nas despesas</span>
                         <b>{money(g.due)}</b>
                       </div>
+                      {paid}
+                      <div className="pair">
+                        <b>
+                          {g.balance < 0
+                            ? "Saldo a pagar"
+                            : g.balance > 0
+                              ? "Saldo a receber"
+                              : "Saldo"}
+                        </b>
+                        <b>{money(Math.abs(g.balance))}</b>
+                      </div>
                     </div>
-                    <p>
-                      {money(g.paid)} pagos{" "}
-                      {sent > 0 && <> + {money(sent)} enviados</>}{" "}
-                      {received > 0 && <> − {money(received)} recebidos</>} −{" "}
-                      {money(g.due)} da sua parte = <b>{money(g.balance)}</b>.
-                    </p>
                     <small>
-                      Se sobrou, você recebe. Se faltou, você paga. Os acertos
-                      só transferem dinheiro entre os grupos, sem aumentar as
-                      despesas.
+                      Os acertos já estão incluídos no saldo. Eles não alteram
+                      sua parte nas despesas.
                     </small>
                   </details>
                 </>
@@ -308,7 +311,9 @@ export function SummaryCards({
         {spent.length > 0 && (
           <div className="panel categories">
             <div className="row">
-              <h2>{g ? "Minha participação" : "Gastos por categoria"}</h2>
+              <h2>
+                {g ? "Composição da minha parte" : "Gastos por categoria"}
+              </h2>
               <button onClick={() => go(2)}>Divisão ›</button>
             </div>
             {!g && (
@@ -326,7 +331,6 @@ export function SummaryCards({
               <div className="costRow costHead">
                 <span>Categoria</span>
                 <span>Minha parte</span>
-                <span>Eu paguei</span>
               </div>
             )}
             {spent.map(({ j, c, count, value }) =>
@@ -349,35 +353,43 @@ export function SummaryCards({
                     ) : (
                       <small>Não participa</small>
                     )}
-                    <b
-                      className={
-                        paymentsByCategory[j] ? "expenseAmount" : undefined
-                      }
-                    >
-                      {money(paymentsByCategory[j])}
-                    </b>
                   </summary>
-                  <p>
-                    {c.criterion && <b>{c.criterion}. </b>}
-                    {g.weights[j] ? (
-                      <>
-                        De {count} cotas, {g.weights[j]} para você. Sua parte é{" "}
-                        {money(value)} ÷ {count} × {g.weights[j]} ={" "}
-                        <b>{money(shares[j])}</b>.
-                      </>
-                    ) : (
-                      <>
-                        Você não participa desta divisão. Nenhum valor foi
-                        cobrado de você.
-                      </>
-                    )}{" "}
-                    {paymentsByCategory[j] > 0 && (
-                      <>
-                        Os {money(paymentsByCategory[j])} que você pagou contam
-                        a seu favor.
-                      </>
-                    )}
-                  </p>
+                  {c.criterion && <p>{c.criterion}</p>}
+                  {g.weights[j] ? (
+                    <>
+                      <div className="pair">
+                        <span>Total da categoria</span>
+                        <b>{money(value)}</b>
+                      </div>
+                      <div className="pair">
+                        <span>Total de cotas</span>
+                        <b>{count}</b>
+                      </div>
+                      <div className="pair">
+                        <span>Minhas cotas</span>
+                        <b>{g.weights[j]}</b>
+                      </div>
+                      <div className="pair">
+                        <span>
+                          {money(value)} ÷ {count} × {g.weights[j]}
+                        </span>
+                        <b>{money(shares[j])}</b>
+                      </div>
+                    </>
+                  ) : (
+                    <p>
+                      Você não participa desta divisão. Nenhum valor foi cobrado
+                      de você.
+                    </p>
+                  )}
+                  {paymentsByCategory[j] > 0 && (
+                    <div className="pair">
+                      <span>Despesas pagas diretamente</span>
+                      <b className="expenseAmount">
+                        {money(paymentsByCategory[j])}
+                      </b>
+                    </div>
+                  )}
                   {!!g.weights[j] && value % count !== 0 && (
                     <small>Os centavos são compensados na divisão.</small>
                   )}
@@ -385,18 +397,10 @@ export function SummaryCards({
               ),
             )}
             {g && (
-              <>
-                <div className="costRow costTotal">
-                  <b>Total</b>
-                  <b>{money(g.due)}</b>
-                  <b className={g.paid ? "expenseAmount" : undefined}>
-                    {money(g.paid)}
-                  </b>
-                </div>
-                <small>
-                  “Eu paguei” inclui só despesas. Os acertos ficam separados.
-                </small>
-              </>
+              <div className="costRow costTotal">
+                <b>Total</b>
+                <b>{money(g.due)}</b>
+              </div>
             )}
           </div>
         )}

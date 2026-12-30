@@ -113,3 +113,23 @@ test("Extrato por dia mantém o índice original e separa despesas de transferê
   );
   assert.deepEqual(statementDays([], true), []);
 });
+
+test("Metade do aluguel enviada em acerto reduz o saldo e preserva a parte do grupo", () => {
+  const trip = {
+    categories: [{ id: 0, name: "Aluguel" }],
+    groups: Array.from({ length: 4 }, (_, i) => ({
+      name: String(i),
+      weights: [1],
+    })),
+    entries: [
+      { cat: 0, from: 0, value: 1235000 },
+      { cat: settlement, from: 1, to: 0, value: 154375 },
+    ],
+  };
+  const { rows, total } = calculate(trip);
+  assert.equal(total, 1235000);
+  assert.equal(rows[1].due, 308750);
+  assert.equal(rows[1].settled, 154375);
+  assert.equal(rows[1].balance, -154375);
+  assert.deepEqual(paidByCategory(trip, 1), [0]);
+});

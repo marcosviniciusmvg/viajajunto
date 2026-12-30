@@ -8,7 +8,7 @@ Aplicativo para dividir despesas de viagens, festas e encontros. Next.js exporta
 
 1. Abra o link e escolha sua pessoa, casal ou família. Se o nome já aparecer em **Visualizando**, confira se é o seu. Você pode trocar de grupo sem fazer login.
 2. Em **Resumo**, confira quanto falta pagar ou receber. Enquanto o evento estiver em andamento, o valor pode mudar. Aguarde o fechamento das despesas antes de pagar.
-3. Abra **Como chegamos a esse valor?** para ver a conta. Em **Minha participação**, toque numa categoria para conferir as cotas. O total da viagem fica em **Informações do evento**.
+3. Abra **Como chegamos a esse valor?** para ver a conta. Em **Composição da minha parte**, toque numa categoria para conferir as cotas. O total da viagem fica em **Informações do evento**.
 4. Em **Extrato**, procure pela descrição ou pelo nome. Use **Eu paguei** para ver despesas que seu grupo pagou e **Meus acertos** para ver transferências enviadas e recebidas. Toque no registro para ver os detalhes.
 5. Em **Acertos**, confira quem paga a quem. O aplicativo sugere transferências para reduzir o número de pagamentos. Por isso, você pode acertar com alguém que pagou outra despesa. Faça a transferência fora do aplicativo e avise quem organiza o evento para registrá-la.
 
@@ -16,7 +16,7 @@ O link é de consulta. O navegador lembra o grupo por evento quando o armazename
 
 ## Entenda o cálculo
 
-**Minha parte** é o que cabe ao grupo na divisão. **Eu paguei** mostra quanto o grupo adiantou em despesas, mesmo nas categorias em que ficou de fora da divisão. Os acertos ficam separados.
+**Minha parte** é o que cabe ao grupo na divisão. Ao abrir uma categoria, você também vê o que pagou diretamente, mesmo que tenha ficado de fora da divisão. Os acertos já entram no saldo e não reduzem a parte atribuída à categoria.
 
 Por exemplo, uma casa de R$ 900,00 foi dividida em três cotas. Um casal com duas cotas fica com R$ 600,00. Se já pagou R$ 400,00 da casa e enviou R$ 50,00 em um acerto, ainda deve **R$ 150,00**. A casa continua custando R$ 900,00.
 
