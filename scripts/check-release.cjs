@@ -32,6 +32,11 @@ function checkRelease(root = process.cwd()) {
         .equals(fs.readFileSync(path.join(root, "public", asset))),
     );
   }
+  assert.ok(
+    fs
+      .readFileSync(path.join(root, "out/favicon.ico"))
+      .equals(fs.readFileSync(path.join(root, "public/favicon.ico"))),
+  );
   const files = fs
     .readdirSync(path.join(root, "out"), { recursive: true })
     .map((f) => f.replaceAll("\\", "/"));

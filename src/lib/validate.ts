@@ -63,6 +63,7 @@ export function validate(d: Trip, previous?: Trip) {
       g.every(
         (r) =>
           valid(r.name) &&
+          (r.id === undefined || /^[a-f0-9]{32}$/.test(r.id)) &&
           ["Individual", "Casal", "Família"].includes(r.type) &&
           Array.isArray(r.weights) &&
           r.weights.length === cats.length &&

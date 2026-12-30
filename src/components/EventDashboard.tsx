@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, type FormEvent } from "react";
+import { useRef, useState, useEffect, type FormEvent } from "react";
 import { useApp } from "@/contexts/AppContext";
 import { useEvents } from "@/hooks/useEvents";
 import { createEvent } from "@/firebase/events";
@@ -12,7 +12,10 @@ import { LoginScreen } from "./LoginScreen";
 import { EventNav, LoadingScreen } from "./Navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { SummaryCards } from "@/components/SummaryCards";
+import { Sharing } from "./Sharing";
+import { preference, parseLink } from "@/lib/sharing";
+import { AccountMenu } from "./Navigation";
+import { SummaryCards, result } from "@/components/SummaryCards";
 import { calculate, defaults, removeCategory, settlement } from "@/lib/calc";
 
 const money = (n: number) =>
@@ -48,7 +51,7 @@ const fail = (e: unknown) => {
   return e instanceof Error ? e.message : "Não foi possível concluir.";
 };
 export default function EventDashboard() {
-  const { user, guest, login, loginWithGoogle, signup, reset, resend } =
+  const { user, guest, login, loginWithGoogle, signup, reset, resend, logout } =
     useApp();
   const { loadFailed, events, id, view, notice, note, select, change, ready } =
     useEvents();
@@ -70,6 +73,27 @@ export default function EventDashboard() {
     group = d.groups[index],
     entry = d.entries[index],
     transfer = transfers[pay];
+  const linked = useRef(false);
+  const scope = guest ? "link:" + view.eventId : user?.uid + ":" + id;
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [tab, scope]);
+  function newEntry() {
+    open(
+      !rows.length
+        ? "Participante"
+        : !d.categories.length
+          ? "Categoria"
+          : "Lançamento",
+    );
+  }
+  useEffect(() => {
+    if (guest && view.eventId) {
+      const target = parseLink(location.hash)?.group;
+      if (target) preference(scope, target);
+      linked.current = true;
+    }
+  }, [guest, scope, view.eventId]);
   const verified = user?.emailVerified;
   const [base, setBase] = useState("");
   const revision = id + ":" + view.rev;
@@ -86,7 +110,7 @@ export default function EventDashboard() {
     }
   }, [stale, busy, note]);
   useEffect(() => {
-    if (!owner && tab === 5) setTab(0);
+    if (!owner && tab >= 5) setTab(0);
   }, [owner, tab]);
   function open(m: Menu, i = -1, p = -1) {
     note("");
@@ -151,6 +175,16 @@ export default function EventDashboard() {
       const data = structuredClone(d);
       if (modal === "Participante") {
         data.groups[group ? index : d.groups.length] = {
+          ...(group
+            ? group.id
+              ? { id: group.id }
+              : {}
+            : {
+                id: Array.from(
+                  crypto.getRandomValues(new Uint8Array(16)),
+                  (n) => n.toString(16).padStart(2, "0"),
+                ).join(""),
+              }),
           name,
           type: val("type"),
           weights: d.categories.map((_, i) => +val("w" + i)),
@@ -222,9 +256,61 @@ export default function EventDashboard() {
     );
   return (
     <>
-      <AppHeader run={run} />
+      {!(id || guest) ? (
+        <AppHeader run={run} />
+      ) : (
+        <header className="eventTop">
+          <div>
+            {guest ? (
+              <img src="/vj-192.png" alt="Viaja Junto" width="36" height="36" />
+            ) : (
+              <AccountMenu
+                exit={() => run(() => logout())}
+                go={setTab}
+                owner={owner}
+                create={() => open("Evento")}
+              />
+            )}
+            {guest ? (
+              <b>{d.name}</b>
+            ) : (
+              <select
+                aria-label="Meus eventos"
+                value={id}
+                onChange={(e) => {
+                  select(e.target.value);
+                  setTab(0);
+                  note("");
+                }}
+              >
+                {events.map((e) => (
+                  <option key={e.id} value={e.id}>
+                    {e.name}
+                  </option>
+                ))}
+              </select>
+            )}
+            <em>
+              {guest
+                ? "Só leitura"
+                : owner
+                  ? "Proprietário"
+                  : edit
+                    ? "Editor"
+                    : "Leitor"}
+            </em>
+          </div>
+        </header>
+      )}
       <div className={"workspace" + (id || guest ? " has-event" : "")}>
-        {(id || guest) && <EventNav tab={tab} setTab={setTab} owner={owner} />}
+        {(id || guest) && (
+          <EventNav
+            tab={tab}
+            setTab={setTab}
+            owner={owner}
+            add={edit ? newEntry : undefined}
+          />
+        )}
         <main>
           {!modal && notice && <p role="alert">{notice}</p>}
           {loadFailed && (
@@ -271,360 +357,241 @@ export default function EventDashboard() {
           )}
           {(guest || (verified && id)) && (
             <>
-              <div className="row">
-                <em>
-                  {guest
-                    ? "Evento compartilhado"
-                    : owner
-                      ? "Proprietário"
-                      : edit
-                        ? "Editor"
-                        : "Leitor"}
-                </em>
-                {verified && (
-                  <section>
-                    {events.length > 0 && (
-                      <select
-                        aria-label="Meus eventos"
-                        value={id}
-                        onChange={(e) => {
-                          const next = e.target.value;
-                          setTab(0);
-                          select(next);
-                        }}
-                      >
-                        {events.map((e) => (
-                          <option key={e.id} value={e.id}>
-                            {e.name}
-                          </option>
-                        ))}
-                      </select>
+              {tab === 0 && (
+                <SummaryCards
+                  key={scope}
+                  scope={scope}
+                  guest={guest}
+                  initial={
+                    guest && !linked.current
+                      ? parseLink(location.hash)?.group
+                      : undefined
+                  }
+                  d={d}
+                  edit={edit}
+                  add={() => open("Participante")}
+                  go={setTab}
+                  rows={rows}
+                  transfers={transfers}
+                  totals={totals}
+                  total={total}
+                />
+              )}
+              {tab === 1 && (
+                <div className="panel">
+                  <div className="row">
+                    <h2>Lançamentos</h2>
+                    {edit && <Button onClick={newEntry}>＋ Novo</Button>}
+                  </div>
+                  {!d.entries.length && <p>Sem lançamentos.</p>}
+                  {d.entries
+                    .map((e, i) => (
+                      <div className="lineItem" key={i}>
+                        <span>
+                          {e.name}
+                          <small>
+                            {e.cat === settlement
+                              ? "Acerto → " + rows[e.to!].name
+                              : d.categories.find((c) => c.id === e.cat)
+                                  ?.name}{" "}
+                            · {e.date.split("-").reverse().join("/")}
+                          </small>
+                          <small>Pagou · {rows[e.from].name}</small>
+                        </span>
+                        <span>
+                          {money(e.value)}
+                          {edit && (
+                            <button onClick={() => open("Lançamento", i)}>
+                              Editar
+                            </button>
+                          )}
+                        </span>
+                      </div>
+                    ))
+                    .reverse()}
+                </div>
+              )}
+              {tab === 2 && (
+                <>
+                  <div className="panel">
+                    <div className="row">
+                      <h2>Participantes</h2>
+                      {edit && (
+                        <Button onClick={() => open("Participante")}>
+                          ＋ Participante
+                        </Button>
+                      )}
+                    </div>
+                    {rows.map((g, i) => (
+                      <div className="lineItem" key={i}>
+                        <span>
+                          {g.name}
+                          <small>{g.type}</small>
+                        </span>
+                        <span>
+                          {money(g.due)}
+                          {edit && (
+                            <button onClick={() => open("Participante", i)}>
+                              Editar
+                            </button>
+                          )}
+                        </span>
+                      </div>
+                    ))}
+                    {!rows.length && (
+                      <p>
+                        Adicione pessoas, casais ou famílias antes do primeiro
+                        lançamento.
+                      </p>
                     )}
-                    <Button onClick={() => open("Evento")}>
-                      ＋ Novo evento
-                    </Button>
-                  </section>
-                )}
-              </div>
-              <div className="row">
-                <h1>{d.name}</h1>
-                <section>
-                  {owner && (
-                    <Button onClick={() => setTab(5)}>Compartilhar</Button>
-                  )}
-                  {edit && (
-                    <Button
-                      className="primary"
-                      onClick={() =>
-                        open(
-                          !rows.length
-                            ? "Participante"
-                            : !d.categories.length
-                              ? "Categoria"
-                              : "Lançamento",
-                        )
-                      }
-                    >
-                      ＋ Lançamento
-                    </Button>
-                  )}
-                </section>
-              </div>
-              <SummaryCards
-                total={total}
-                rows={rows}
-                transfers={transfers}
-                d={d}
-                money={money}
-              />
-              <div className="panel">
-                <div className="row">
-                  <h2>
-                    {
-                      [
-                        "Saldo por participante",
-                        "Lançamentos",
-                        "Cotas por participante",
-                        "Quem paga a quem",
-                        "Categorias",
-                        "Acesso ao evento",
-                      ][tab]
-                    }
-                  </h2>
-                  {edit && (tab === 0 || tab === 2) && (
-                    <Button onClick={() => open("Participante")}>
-                      ＋ Participante
-                    </Button>
-                  )}
-                  {edit && tab === 4 && (
-                    <Button onClick={() => open("Categoria")}>
-                      ＋ Categoria
-                    </Button>
-                  )}
-                  {owner && tab === 5 && (
+                  </div>
+                  <div className="panel">
+                    <div className="row">
+                      <h2>Cotas por categoria</h2>
+                      <Button onClick={() => setTab(4)}>Categorias ›</Button>
+                    </div>
+                    <p>
+                      Cota zero exclui o grupo. Alterações recalculam todas as
+                      despesas da categoria.
+                    </p>
+                    {d.categories.map((c, j) => (
+                      <details key={c.id}>
+                        <summary>
+                          {c.icon} {c.name} · {totals[j].count} cotas
+                        </summary>
+                        {rows.map((r, i) => (
+                          <div className="pair" key={i}>
+                            <span>{r.name}</span>
+                            <b>{r.weights[j] || "Não participa"}</b>
+                          </div>
+                        ))}
+                        {edit && (
+                          <Button onClick={() => open("Categoria", j)}>
+                            Editar cotas
+                          </Button>
+                        )}
+                      </details>
+                    ))}
+                  </div>
+                </>
+              )}
+              {tab === 3 && (
+                <>
+                  <div className="panel">
+                    <h2>Quem paga a quem</h2>
+                    {transfers.map((t, i) => (
+                      <div key={i} className="lineItem">
+                        <span>
+                          {rows[t.from].name}
+                          <small>Para {rows[t.to].name}</small>
+                        </span>
+                        <span>
+                          {money(t.value)}
+                          {edit && (
+                            <button onClick={() => open("Lançamento", -1, i)}>
+                              Registrar
+                            </button>
+                          )}
+                        </span>
+                      </div>
+                    ))}
+                    {!transfers.length && <p>Todos os saldos estão zerados.</p>}
+                  </div>
+                  <div className="panel">
+                    <h2>Acertos registrados</h2>
+                    {!d.entries.some((e) => e.cat === settlement) && (
+                      <p>Nenhum acerto registrado.</p>
+                    )}
+                    {d.entries
+                      .map((e, i) =>
+                        e.cat === settlement ? (
+                          <div className="lineItem" key={i}>
+                            <span>
+                              {rows[e.from].name} → {rows[e.to!].name}
+                              <small>
+                                {e.date.split("-").reverse().join("/")}
+                              </small>
+                            </span>
+                            <span>
+                              {money(e.value)}
+                              {edit && (
+                                <button onClick={() => open("Lançamento", i)}>
+                                  Editar
+                                </button>
+                              )}
+                            </span>
+                          </div>
+                        ) : null,
+                      )
+                      .reverse()}
+                  </div>
+                </>
+              )}
+              {tab === 4 && (
+                <div className="panel">
+                  <div className="row">
+                    <h2>Categorias</h2>
+                    {edit && (
+                      <Button onClick={() => open("Categoria")}>
+                        ＋ Categoria
+                      </Button>
+                    )}
+                  </div>
+                  {d.categories.map((c, i) => (
+                    <div key={c.id} className="lineItem">
+                      <span>
+                        {c.icon} {c.name}
+                        <small>
+                          {totals[i].count} cotas ·{" "}
+                          {money(
+                            totals[i].count
+                              ? totals[i].value / totals[i].count
+                              : 0,
+                          )}{" "}
+                          por cota
+                        </small>
+                      </span>
+                      <span>
+                        {money(totals[i].value)}
+                        {edit && (
+                          <button onClick={() => open("Categoria", i)}>
+                            Editar
+                          </button>
+                        )}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+              {tab === 5 && owner && (
+                <div className="panel">
+                  <div className="row">
+                    <h2>Permissões</h2>
                     <Button onClick={() => open("Permissões")}>
                       Gerenciar
                     </Button>
-                  )}
-                </div>
-                {tab === 2 && (
-                  <p>
-                    Zero exclui o participante da categoria. Alterar cotas
-                    recalcula o evento inteiro.
-                  </p>
-                )}
-                <div className="scroll">
-                  <table>
-                    <thead>
-                      <tr>
-                        {[
-                          [
-                            "Participante",
-                            "Pagou",
-                            "Sua parte",
-                            "Acertos líquidos",
-                            "Saldo",
-                          ],
-                          ["Descrição", "Data", "Quem pagou", "Valor", ""],
-                          [
-                            "Nome",
-                            ...d.categories.map((c) => c.icon + " " + c.name),
-                            "",
-                          ],
-                          ["De", "Para", "Valor", ""],
-                          ["Categoria", "Cotas", "Total", ""],
-                          ["E-mail", "Permissão"],
-                        ][tab].map((h, i) => (
-                          <th key={i}>{h}</th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {tab === 0 &&
-                        rows.map((g, i) => (
-                          <tr key={i}>
-                            <td>
-                              {g.name}
-                              <small>{g.type}</small>
-                            </td>
-                            <td>{money(g.paid)}</td>
-                            <td>{money(g.due)}</td>
-                            <td>{money(g.settled)}</td>
-                            <td>
-                              <b className={g.balance < 0 ? "orange" : "green"}>
-                                {money(Math.abs(g.balance))}
-                              </b>
-                              <small>
-                                {g.balance < 0
-                                  ? "A pagar"
-                                  : g.balance
-                                    ? "A receber"
-                                    : "Quitado"}
-                              </small>
-                            </td>
-                          </tr>
-                        ))}
-                      {tab === 1 &&
-                        d.entries
-                          .map((e, i) => {
-                            const c = d.categories.find((c) => c.id === e.cat);
-                            return (
-                              <tr key={i}>
-                                <td>
-                                  {e.name}
-                                  <small>
-                                    {c
-                                      ? c.icon + " " + c.name
-                                      : "Acerto → " + rows[e.to!].name}
-                                  </small>
-                                </td>
-                                <td>{e.date.split("-").reverse().join("/")}</td>
-                                <td>{rows[e.from].name}</td>
-                                <td>{money(e.value)}</td>
-                                <td>
-                                  {edit && (
-                                    <Button
-                                      onClick={() => open("Lançamento", i)}
-                                    >
-                                      Editar
-                                    </Button>
-                                  )}
-                                </td>
-                              </tr>
-                            );
-                          })
-                          .reverse()}
-                      {tab === 2 &&
-                        rows.map((g, i) => (
-                          <tr key={i}>
-                            <td>
-                              {g.name}
-                              <small>{g.type}</small>
-                            </td>
-                            {g.weights.map((w, j) => (
-                              <td key={j}>{w}</td>
-                            ))}
-                            <td>
-                              {edit && (
-                                <Button onClick={() => open("Participante", i)}>
-                                  Editar
-                                </Button>
-                              )}
-                            </td>
-                          </tr>
-                        ))}
-                      {tab === 3 &&
-                        transfers.map((t, i) => (
-                          <tr key={i}>
-                            <td>{rows[t.from].name}</td>
-                            <td>{rows[t.to].name}</td>
-                            <td>{money(t.value)}</td>
-                            <td>
-                              {edit && (
-                                <Button
-                                  onClick={() => open("Lançamento", -1, i)}
-                                >
-                                  Registrar
-                                </Button>
-                              )}
-                            </td>
-                          </tr>
-                        ))}
-                      {tab === 4 &&
-                        d.categories.map((c, i) => (
-                          <tr key={i}>
-                            <td>
-                              <span
-                                className="dot"
-                                style={{ background: c.color }}
-                              />
-                              {c.icon} {c.name}
-                            </td>
-                            <td>{totals[i].count}</td>
-                            <td>{money(totals[i].value)}</td>
-                            <td>
-                              {edit && (
-                                <Button onClick={() => open("Categoria", i)}>
-                                  Editar
-                                </Button>
-                              )}
-                            </td>
-                          </tr>
-                        ))}
-                      {owner && tab === 5 && (
-                        <>
-                          <tr>
-                            <td>{user?.email}</td>
-                            <td>Proprietário</td>
-                          </tr>
-                          {view.roles?.map((m) => (
-                            <tr key={m.uid}>
-                              <td>{m.email}</td>
-                              <td>
-                                {m.role === "editor" ? "Editor" : "Leitor"}
-                              </td>
-                            </tr>
-                          ))}
-                        </>
-                      )}
-                    </tbody>
-                  </table>
-                </div>
-                {tab === 3 && !transfers.length && (
-                  <p>Todos os saldos estão zerados.</p>
-                )}
-              </div>
-              {tab === 0 && (
-                <div className="panel">
-                  <h2>Divisão por categoria</h2>
-                  {totals.map((t, i) => {
-                    const c = d.categories[i];
-                    return (
-                      <div key={i}>
-                        <div className="row">
-                          <b>
-                            {c.icon} {c.name}
-                          </b>
-                          {money(t.value)}
-                        </div>
-                        <small>
-                          {t.count} {t.count === 1 ? "cota" : "cotas"} ·{" "}
-                          {money(t.count ? t.value / t.count : 0)} por cota
-                        </small>
-                        <div className="bar">
-                          <div
-                            style={{
-                              background: c.color,
-                              width:
-                                (total ? (100 * t.value) / total : 0) + "%",
-                            }}
-                          />
-                        </div>
-                      </div>
-                    );
-                  })}
+                  </div>
+                  <p>{user?.email} · Proprietário</p>
+                  {view.roles?.map((m) => (
+                    <p key={m.uid}>
+                      {m.email} · {m.role === "editor" ? "Editor" : "Leitor"}
+                    </p>
+                  ))}
                 </div>
               )}
-              {tab === 3 && (
-                <div className="panel">
-                  <h2>Acertos registrados</h2>
-                  {d.entries
-                    .filter((e) => e.cat === settlement)
-                    .map((e, i) => (
-                      <p key={i}>
-                        {rows[e.from].name} → {rows[e.to!].name} ·{" "}
-                        {money(e.value)}
-                      </p>
-                    ))}
-                </div>
-              )}
-              {owner && tab === 5 && (
-                <div className="panel">
-                  <h2>Link de leitura</h2>
-                  <p>
-                    Qualquer pessoa com o link poderá visualizar os lançamentos
-                    sem login.
-                  </p>
-                  {view.key ? (
-                    <>
-                      <p className="green">
-                        Válido até{" "}
-                        {new Date(view.expiresAt!).toLocaleString("pt-BR")}
-                      </p>
-                      <Input
-                        readOnly
-                        value={location.origin + "/#" + view.key}
-                      />
-                      <section className="my-3">
-                        <Button
-                          onClick={() =>
-                            run(async () => {
-                              await navigator.clipboard.writeText(
-                                location.origin + "/#" + view.key,
-                              );
-                              note("Link copiado.");
-                            })
-                          }
-                        >
-                          Copiar link
-                        </Button>
-                        <Button
-                          onClick={() => run(() => change({ op: "revoke" }))}
-                        >
-                          Revogar
-                        </Button>
-                      </section>
-                    </>
-                  ) : view.expiresAt ? (
-                    <p>Link expirado</p>
-                  ) : null}
-                  <Button onClick={() => open("Compartilhar")}>
-                    Gerar link
-                  </Button>
-                </div>
+              {tab === 6 && owner && (
+                <Sharing
+                  key={id}
+                  view={view}
+                  money={money(total)}
+                  balances={rows.map((r) => result(r.balance))}
+                  generate={() => open("Compartilhar")}
+                  revoke={() => run(() => change({ op: "revoke" }))}
+                  busy={busy}
+                />
               )}
             </>
-          )}{" "}
+          )}
         </main>
       </div>
       {modal && !stale && (
@@ -674,7 +641,9 @@ export default function EventDashboard() {
                     <option value="30">30 dias</option>
                   </select>
                 </label>
-                {view.key && <p>O link atual será invalidado.</p>}
+                {view.key && (
+                  <p>Todos os links anteriores serão invalidados.</p>
+                )}
               </>
             )}
             {modal === "Permissões" && (

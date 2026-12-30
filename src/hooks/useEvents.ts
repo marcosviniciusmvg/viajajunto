@@ -1,3 +1,4 @@
+import { parseLink } from "@/lib/sharing";
 import { useEffect, useMemo, useState } from "react";
 import { useApp } from "@/contexts/AppContext";
 import { useEventList } from "./useEventList";
@@ -36,7 +37,7 @@ export function useEvents() {
     if (!guest) return;
     let active = true;
     const stop = watchLink(
-      location.hash.slice(1),
+      parseLink(location.hash)?.key ?? "",
       (v) => {
         if (active) setShared(v);
       },

@@ -6,6 +6,8 @@ import {
   ArrowLeftRight,
   Tags,
   KeyRound,
+  Share2,
+  Plus,
   BookOpen,
   Info,
   CircleUserRound,
@@ -21,9 +23,18 @@ const sections = [
   "Cotas",
   "Acertos",
   "Categorias",
-  "Acessos",
+  "Permissões",
+  "Compartilhar",
 ];
-const icons = [LayoutDashboard, Receipt, Users, ArrowLeftRight, Tags, KeyRound];
+const icons = [
+  LayoutDashboard,
+  Receipt,
+  Users,
+  ArrowLeftRight,
+  Tags,
+  KeyRound,
+  Share2,
+];
 export function LoadingScreen() {
   return (
     <main className="loading" role="status">
@@ -36,20 +47,24 @@ export function EventNav({
   tab,
   setTab,
   owner,
+  add,
 }: {
   tab: number;
   setTab: (i: number) => void;
   owner: boolean;
+  add?: () => void;
 }) {
   return (
-    <nav aria-label="Evento">
-      {sections.slice(0, owner ? 6 : 5).map((label, i) => {
+    <nav className={add ? "canAdd" : ""} aria-label="Evento">
+      {sections.slice(0, owner ? 7 : 5).map((label, i) => {
         const Icon = icons[i];
         return (
           <Button
             key={label}
             aria-current={tab === i ? "page" : undefined}
-            className={tab === i ? "active" : ""}
+            className={
+              (tab === i ? "active" : "") + (i >= 4 ? " extraNav" : "")
+            }
             onClick={() => setTab(i)}
           >
             <Icon aria-hidden="true" />
@@ -57,6 +72,16 @@ export function EventNav({
           </Button>
         );
       })}
+      {add && (
+        <Button
+          className="addEntry primary"
+          aria-label="Novo lançamento"
+          onClick={add}
+        >
+          <Plus />
+          <span>Lançamento</span>
+        </Button>
+      )}
       <small>Viaja Junto · v{process.env.APP_VERSION}</small>
     </nav>
   );
@@ -80,21 +105,35 @@ const help = [
   ],
   [
     "Quem pode alterar o evento?",
-    "O proprietário gerencia Acessos. O editor pode alterar os dados. O leitor apenas consulta. Para receber acesso por e-mail, a pessoa precisa entrar antes com a conta verificada.",
+    "O proprietário gerencia Permissões. O editor pode alterar os dados. O leitor apenas consulta. Para receber acesso por e-mail, a pessoa precisa entrar antes com a conta verificada.",
   ],
   [
     "Como compartilhar sem cadastro?",
-    "Em Acessos, gere um link de leitura por 7 ou 30 dias. Qualquer pessoa com o link poderá consultar os lançamentos até a expiração ou revogação. Gerar outro link invalida o anterior.",
+    "Em Compartilhar, gere um link de leitura por 7 ou 30 dias. Qualquer pessoa com o link poderá consultar os lançamentos até a expiração ou revogação. Use Geral, Individual ou Lista de links para WhatsApp. Renovar ou revogar invalida todos os links anteriores.",
   ],
 ];
-export function AccountMenu({ exit }: { exit: () => void }) {
+export function AccountMenu({
+  exit,
+  go,
+  owner,
+  create,
+}: {
+  exit: () => void;
+  go?: (i: number) => void;
+  owner?: boolean;
+  create?: () => void;
+}) {
   const { user } = useApp();
   const panel = useRef<HTMLDialogElement>(null);
   return (
     <>
-      <Button aria-haspopup="dialog" onClick={() => panel.current?.showModal()}>
+      <Button
+        aria-label="Menu"
+        aria-haspopup="dialog"
+        onClick={() => panel.current?.showModal()}
+      >
         <Menu aria-hidden="true" />
-        Menu
+        {!go && "Menu"}
       </Button>
       <dialog className="account" ref={panel} aria-label="Menu da conta">
         <div className="row">
@@ -106,6 +145,29 @@ export function AccountMenu({ exit }: { exit: () => void }) {
             <X />
           </Button>
         </div>
+        {go && (
+          <div className="drawerLinks">
+            <Button
+              onClick={() => {
+                panel.current?.close();
+                create?.();
+              }}
+            >
+              ＋ Novo evento
+            </Button>
+            {[4, ...(owner ? [6, 5] : [])].map((i) => (
+              <Button
+                key={i}
+                onClick={() => {
+                  panel.current?.close();
+                  go(i);
+                }}
+              >
+                {sections[i]}
+              </Button>
+            ))}
+          </div>
+        )}
         {user?.displayName && <b>{user.displayName}</b>}
         <p>
           {user?.email}

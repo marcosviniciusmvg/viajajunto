@@ -4,7 +4,12 @@ export type Category = {
   color: string;
   icon: string;
 };
-export type Group = { name: string; type: string; weights: number[] };
+export type Group = {
+  id?: string;
+  name: string;
+  type: string;
+  weights: number[];
+};
 export type Entry = {
   name: string;
   date: string;
@@ -22,6 +27,7 @@ export type Trip = {
 export type Access = "owner" | "editor" | "viewer";
 export type Member = { uid: string; email: string; role: "viewer" | "editor" };
 export type View = {
+  eventId?: string;
   data: Trip;
   rev: number;
   access?: Access;

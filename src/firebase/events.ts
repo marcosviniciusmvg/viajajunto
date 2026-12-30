@@ -135,7 +135,12 @@ export function watchLink(
       if (!record || !expires(record)) return invalid();
       try {
         validate(record.data);
-        show({ data: record.data, rev: 1, expiresAt: expires(record) });
+        show({
+          eventId: record.eventId,
+          data: record.data,
+          rev: 1,
+          expiresAt: expires(record),
+        });
       } catch {
         invalid();
       }

@@ -12,7 +12,15 @@ As categorias têm nome, cor, ícone e cotas próprias. Use zero para excluir um
 
 O rateio distribui os centavos restantes pelas maiores frações, com desempate pela ordem de cadastro. Aluguel segue a mesma regra das demais despesas. Acertos registram transferências entre participantes sem aumentar o total.
 
-O proprietário concede acesso pelo e-mail cadastrado. Editores gerenciam participantes, categorias e lançamentos. Leitores consultam os dados. Apenas o proprietário gera ou revoga links anônimos de leitura com validade de 7 ou 30 dias. Emitir outro link invalida o anterior. Atualize a página para buscar alterações de outros participantes.
+O proprietário concede acesso pelo e-mail cadastrado. Editores gerenciam participantes, categorias e lançamentos. Leitores consultam os dados. Apenas o proprietário gera ou revoga links anônimos de leitura com validade de 7 ou 30 dias. As mudanças aparecem em tempo real.
+
+## Painel e compartilhamento
+
+O evento é selecionado no topo. No celular, a barra inferior abre Resumo, Lançamentos, Cotas e Acertos. O botão central permite lançar despesas para quem pode editar. No menu ficam categorias, novos eventos e, para o proprietário, permissões e compartilhamento.
+
+Escolha uma pessoa, casal ou família no Resumo para ver o saldo parcial e conferir as cotas em “Como foi calculado?”. O navegador lembra a seleção por evento. O link individual tem prioridade sobre a seleção anterior. É um filtro, e todos com o link podem consultar o evento completo.
+
+Em Compartilhar, a lista padrão prepara uma mensagem para WhatsApp com links individuais e um resumo geral. Valores são opcionais e retratam o momento do envio. Para listas extensas, use Copiar mensagem. As três modalidades compartilham a mesma validade. Alternar entre elas mantém os links ativos. Renovar ou revogar invalida todos os links anteriores.
 
 ## Desenvolvimento local
 
