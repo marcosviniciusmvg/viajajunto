@@ -7,6 +7,7 @@ import { createEvent } from "@/firebase/events";
 import { inputCents } from "@/lib/money";
 import { parseBR } from "@/lib/date";
 import { AppHeader } from "./AppHeader";
+import { CategoryReport } from "./CategoryReport";
 import { Statement, StatementRow } from "./Statement";
 import { EntryFields } from "./EntryFields";
 import { CategoryPicker } from "./CategoryPicker";
@@ -150,7 +151,7 @@ export default function EventDashboard() {
     }
   }, [stale, busy, note]);
   useEffect(() => {
-    if (!owner && tab >= 5) setTab(0);
+    if (!owner && (tab === 5 || tab === 6)) setTab(0);
   }, [owner, tab]);
   function open(m: Menu, i = -1, p = -1) {
     note("");
@@ -419,11 +420,16 @@ export default function EventDashboard() {
                 aria-label="Meus eventos"
                 value={id}
                 onChange={(e) => {
+                  if (e.target.value === "new-event") {
+                    open("Evento");
+                    return;
+                  }
                   select(e.target.value);
                   setTab(0);
                   note("");
                 }}
               >
+                <option value="new-event">＋ Novo evento</option>
                 {events.map((e) => (
                   <option key={e.id} value={e.id}>
                     {e.name}
@@ -703,6 +709,16 @@ export default function EventDashboard() {
                     />
                   </div>
                 </>
+              )}
+              {tab === 7 && (
+                <CategoryReport
+                  key={scope}
+                  d={d}
+                  rows={rows}
+                  totals={totals}
+                  total={total}
+                  go={setTab}
+                />
               )}
               {tab === 4 && (
                 <div className="panel">

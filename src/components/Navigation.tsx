@@ -88,6 +88,10 @@ export function EventNav({
 }
 const help = [
   [
+    "Como conferir a divisão de uma despesa?",
+    "Abra Relatório por categoria no menu ou no resumo do evento. Escolha uma categoria para ver cotas, partes e pagamentos diretos. Em Grupos por categoria, compare as partes de todos. Os acertos aparecem na aba Acertos.",
+  ],
+  [
     "Como escolher as categorias da viagem?",
     "Em Menu → Categorias, marque ou desmarque ao lado do nome. A mudança é salva automaticamente. As categorias desativadas somem de novos lançamentos e das cotas. Os gastos anteriores continuam no saldo e no histórico.",
   ],
@@ -133,6 +137,7 @@ export function AccountMenu({
 }) {
   const { user } = useApp();
   const panel = useRef<HTMLDialogElement>(null);
+  const faq = useRef<HTMLDialogElement>(null);
   return (
     <>
       <Button
@@ -143,7 +148,22 @@ export function AccountMenu({
         <Menu aria-hidden="true" />
         {!go && "Menu"}
       </Button>
-      <dialog className="account" ref={panel} aria-label="Menu da conta">
+      <dialog
+        onClick={(e) => {
+          if (e.target !== e.currentTarget) return;
+          const r = e.currentTarget.getBoundingClientRect();
+          if (
+            e.clientX < r.left ||
+            e.clientX >= r.right ||
+            e.clientY < r.top ||
+            e.clientY >= r.bottom
+          )
+            e.currentTarget.close();
+        }}
+        className="account"
+        ref={panel}
+        aria-label="Menu da conta"
+      >
         <div className="row">
           <h2>
             <CircleUserRound />
@@ -162,6 +182,14 @@ export function AccountMenu({
               }}
             >
               ＋ Novo evento
+            </Button>
+            <Button
+              onClick={() => {
+                panel.current?.close();
+                go(7);
+              }}
+            >
+              Relatório por categoria
             </Button>
             {[4, ...(owner ? [6, 5] : [])].map((i) => (
               <Button
@@ -193,16 +221,15 @@ export function AccountMenu({
             Sair
           </Button>
         </section>
-        <h2>
-          <BookOpen />
+        <Button
+          onClick={() => {
+            panel.current?.close();
+            faq.current?.showModal();
+          }}
+        >
+          <BookOpen aria-hidden="true" />
           Ajuda
-        </h2>
-        {help.map(([question, answer]) => (
-          <details key={question}>
-            <summary>{question}</summary>
-            <p>{answer}</p>
-          </details>
-        ))}
+        </Button>
         <h2>
           <Info />
           Sobre o Viaja Junto
@@ -212,6 +239,18 @@ export function AccountMenu({
           distribuídos por cotas e os centavos são compensados no total.
         </p>
         <small>Versão {process.env.APP_VERSION}</small>
+      </dialog>
+      <dialog ref={faq} className="faqPage" aria-label="Ajuda">
+        <div className="row">
+          <h2>Perguntas frequentes</h2>
+          <Button onClick={() => faq.current?.close()}>Voltar</Button>
+        </div>
+        {help.map(([question, answer]) => (
+          <details key={question}>
+            <summary>{question}</summary>
+            <p>{answer}</p>
+          </details>
+        ))}
       </dialog>
     </>
   );

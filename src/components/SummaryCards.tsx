@@ -141,6 +141,9 @@ export function SummaryCards({
         {entries.length} {entries.length === 1 ? "despesa" : "despesas"} ·{" "}
         {rows.length} {rows.length === 1 ? "grupo" : "grupos"}
       </small>
+      <div>
+        <button onClick={() => go(7)}>Relatório por categoria ›</button>
+      </div>
     </div>
   );
   const spent = totals
