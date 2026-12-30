@@ -218,7 +218,15 @@ export function Statement({
               >
                 <EntryDescription d={d} entry={entry} showDate={false} />
                 <span>
-                  <b>{money(entry.value)}</b>
+                  <b
+                    className={
+                      entry.cat === settlement
+                        ? "settledAmount"
+                        : "expenseAmount"
+                    }
+                  >
+                    {money(entry.value)}
+                  </b>
                   {!paymentsOnly && (
                     <span
                       className={
@@ -239,13 +247,15 @@ export function Statement({
               {!!day.expenses && (
                 <div>
                   <span>Despesas do dia</span>
-                  <b>{money(day.expenses)}</b>
+                  <b className={day.expenses ? "expenseAmount" : undefined}>
+                    {money(day.expenses)}
+                  </b>
                 </div>
               )}
               {!!day.payments && (
                 <div>
                   <span>Acertos do dia</span>
-                  <b>{money(day.payments)}</b>
+                  <b className={"settledAmount"}>{money(day.payments)}</b>
                 </div>
               )}
             </div>

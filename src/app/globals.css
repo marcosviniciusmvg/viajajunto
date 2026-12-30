@@ -1,25 +1,25 @@
 :root,
 .dark {
-  --background: 164 62% 7%;
-  --foreground: 38 100% 95%;
-  --card: 161 52% 13%;
-  --card-foreground: 38 100% 95%;
-  --popover: 161 52% 13%;
-  --popover-foreground: 38 100% 95%;
-  --primary: 72 85% 54%;
-  --primary-foreground: 164 62% 7%;
-  --secondary: 157 45% 18%;
-  --secondary-foreground: 38 100% 95%;
-  --muted: 157 45% 18%;
-  --muted-foreground: 151 20% 70%;
-  --accent: 150 36% 24%;
-  --accent-foreground: 38 100% 95%;
+  --background: 215 74% 12%;
+  --foreground: 0 0% 100%;
+  --card: 212 65% 18%;
+  --card-foreground: 0 0% 100%;
+  --popover: 212 65% 18%;
+  --popover-foreground: 0 0% 100%;
+  --primary: 28 100% 63%;
+  --primary-foreground: 215 74% 12%;
+  --secondary: 213 49% 28%;
+  --secondary-foreground: 0 0% 100%;
+  --muted: 213 49% 28%;
+  --muted-foreground: 209 82% 87%;
+  --accent: 211 62% 23%;
+  --accent-foreground: 0 0% 100%;
   --destructive: 0 63% 31%;
-  --destructive-foreground: 38 100% 95%;
-  --border: 157 45% 18%;
-  --input: 157 45% 18%;
-  --ring: 72 85% 54%;
-  --chart-1: 72 85% 54%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 213 49% 28%;
+  --input: 213 49% 28%;
+  --ring: 28 100% 63%;
+  --chart-1: 28 100% 63%;
   --chart-2: 212 100% 67%;
   --chart-3: 38 100% 62%;
   --chart-4: 217 61% 90%;
@@ -32,14 +32,16 @@
 }
 body {
   margin: 0;
-  background: #071e18;
-  color: #fff6e6;
+  background: #081b35;
+  color: #ffffff;
   font:
     15px/1.5 "Segoe UI",
     sans-serif;
-  --mint: #c4ed25;
-  --line: #29513f;
-  --panel: #103328;
+  --sunset: #ff9a44;
+  --expense: #ff9296;
+  --settled: #60e5ab;
+  --line: #25466b;
+  --panel: #102c4c;
   color-scheme: dark;
 }
 main,
@@ -49,7 +51,7 @@ header > div {
 }
 header {
   border-bottom: 1px solid var(--line);
-  background: #0b2b21;
+  background: #0c2341;
 }
 header > div,
 section,
@@ -77,8 +79,8 @@ i {
   display: inline-block;
   font: bold 25px Arial;
   letter-spacing: -3px;
-  color: #071e18;
-  background: var(--mint);
+  color: #081b35;
+  background: var(--sunset);
   border-radius: 11px;
   padding: 5px 12px 5px 9px;
   transform: rotate(-6deg);
@@ -94,7 +96,7 @@ select {
   border: 1px solid var(--line);
   border-radius: 10px;
   color: inherit;
-  background: #194333;
+  background: #173b60;
   padding: 10px 15px;
   max-width: 100%;
 }
@@ -104,19 +106,19 @@ button {
   font-size: 14px;
 }
 button:hover {
-  border-color: var(--mint);
+  border-color: var(--sunset);
   filter: brightness(1.15);
 }
 .primary {
-  background: var(--mint);
-  color: #09271b;
+  background: var(--sunset);
+  color: #081b35;
   border-color: transparent;
 }
 small,
 label,
 th,
 p {
-  color: #afc9bb;
+  color: #c4dff9;
 }
 small {
   font-size: 13px;
@@ -134,7 +136,7 @@ h2 {
   font-size: 20px;
 }
 em {
-  color: var(--mint);
+  color: var(--sunset);
   font: 700 12px "Segoe UI";
   letter-spacing: 1.6px;
   text-transform: uppercase;
@@ -156,8 +158,8 @@ dialog {
 }
 .cards > div:first-child {
   background:
-    radial-gradient(circle at 110% -55%, #426e31, transparent 70%), #124832;
-  border-color: #42683d;
+    radial-gradient(circle at 110% -55%, #633c49, transparent 70%), #102c4c;
+  border-color: #25466b;
 }
 .cards b {
   display: block;
@@ -165,9 +167,8 @@ dialog {
   letter-spacing: -0.8px;
   margin: 5px 0;
 }
-.green,
 .cards > div:first-child b {
-  color: var(--mint);
+  color: var(--sunset);
 }
 .orange,
 [role="alert"] {
@@ -182,13 +183,13 @@ nav {
 nav button {
   background: none;
   border: none;
-  color: #afc9bb;
+  color: #c4dff9;
   border-radius: 0;
   padding: 14px;
   white-space: nowrap;
 }
 .active {
-  color: var(--mint);
+  color: var(--sunset);
   box-shadow: inset 0 -3px;
 }
 .scroll {
@@ -227,13 +228,13 @@ tr:last-child td {
 .bar {
   height: 8px;
   border-radius: 6px;
-  background: #244637;
+  background: #173b60;
   overflow: hidden;
   margin: 7px 0 16px;
 }
 .bar div {
   height: 100%;
-  background: var(--mint);
+  background: var(--sunset);
 }
 dialog {
   width: min(470px, 94%);
@@ -378,8 +379,8 @@ dialog .grid label {
   gap: 6px;
 }
 .modes [aria-pressed="true"] {
-  border-color: var(--mint);
-  color: var(--mint);
+  border-color: var(--sunset);
+  color: var(--sunset);
 }
 .divider {
   font-size: 13px;
@@ -412,7 +413,7 @@ dialog .grid label {
   flex: 0 0 44px;
   height: 44px;
   padding: 0;
-  color: var(--mint);
+  color: var(--sunset);
   font-size: 21px;
 }
 .quotaList {
@@ -540,7 +541,7 @@ dialog .grid label {
   justify-content: center;
   flex-direction: column;
   gap: 16px;
-  color: var(--mint);
+  color: var(--sunset);
 }
 @media (prefers-reduced-motion: no-preference) {
   .loading img {
@@ -567,7 +568,7 @@ dialog .grid label {
   margin: 0;
 }
 .account h2 svg {
-  color: var(--mint);
+  color: var(--sunset);
   width: 20px;
 }
 .account details {
@@ -613,15 +614,15 @@ dialog .grid label {
   }
   .workspace nav small {
     padding: 14px 10px;
-    color: #95b6a4;
+    color: #c4dff9;
   }
   .workspace nav button {
     gap: 12px;
     border-radius: 9px;
   }
   .workspace nav .active {
-    box-shadow: inset 3px 0 var(--mint);
-    background: #224f32;
+    box-shadow: inset 3px 0 var(--sunset);
+    background: #173b60;
   }
 }
 @media (max-width: 960px) {
@@ -668,7 +669,7 @@ dialog .grid label {
   text-overflow: ellipsis;
   white-space: nowrap;
   border: 0;
-  background: #0b2b21;
+  background: #0c2341;
   margin: 0;
   padding: 8px 0;
 }
@@ -678,10 +679,10 @@ dialog .grid label {
   letter-spacing: 0;
   text-transform: none;
   font-style: normal;
-  background: #20503c;
+  background: #173b60;
   border-radius: 20px;
   padding: 6px;
-  color: #daeadc;
+  color: #c4dff9;
 }
 .eventTop img {
   width: 36px;
@@ -728,7 +729,7 @@ dialog .grid label {
   border: none;
   padding: 6px 0;
   font-size: 13px;
-  color: var(--mint);
+  color: var(--sunset);
   min-height: 36px;
 }
 .pair,
@@ -766,7 +767,7 @@ dialog .grid label {
   display: block;
   font-size: 12px;
   font-weight: 400;
-  color: #afcdbd;
+  color: #c4dff9;
 }
 .dash .panel .balanceRow,
 .picker .balanceRow {
@@ -785,16 +786,17 @@ dialog .grid label {
   font-size: 13px;
   max-width: 49%;
 }
-.owed {
-  color: #ffc27b;
+.owed,
+.green {
+  color: #ffffff;
 }
 .picker {
   max-width: 580px;
   margin: auto !important;
 }
 .personal {
-  background: linear-gradient(120deg, #155637, #103628);
-  border-color: #396242;
+  background: linear-gradient(120deg, #102c4c 26%, #633c49);
+  border-color: #25466b;
 }
 .personal strong {
   font-size: clamp(25px, 6vw, 34px);
@@ -804,7 +806,7 @@ dialog .grid label {
 }
 .switcher {
   margin: 0 0 14px;
-  color: #d9e6d8;
+  color: #c4dff9;
 }
 .switcher select {
   max-width: 65%;
@@ -825,15 +827,15 @@ dialog .grid label {
 }
 .workspace summary {
   cursor: pointer;
-  color: var(--mint);
+  color: var(--sunset);
   font-weight: 600;
 }
 .other {
   margin-bottom: 14px;
 }
 .mutedStats {
-  color: #c3d9cb;
-  background: #102d24;
+  color: #c4dff9;
+  background: #102c4c;
 }
 .bands {
   display: flex;
@@ -849,7 +851,7 @@ dialog .grid label {
 .share textarea {
   display: block;
   width: 100%;
-  background: #071e18;
+  background: #081b35;
   color: white;
   border-radius: 10px;
   font-size: 14px;
@@ -865,7 +867,7 @@ dialog .grid label {
 .option input {
   width: 18px;
   height: 18px;
-  accent-color: var(--mint);
+  accent-color: var(--sunset);
   margin: 0;
 }
 .share .modes {
@@ -879,16 +881,16 @@ dialog .grid label {
   font-size: 13px;
 }
 .share .modes button[aria-pressed="true"] {
-  color: var(--mint);
-  border-color: var(--mint);
+  color: var(--sunset);
+  border-color: var(--sunset);
 }
 .wa {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: var(--mint);
+  background: var(--sunset);
   border-radius: 10px;
-  color: #071e18;
+  color: #081b35;
   padding: 10px;
   font-size: 14px;
   font-weight: bold;
@@ -907,7 +909,7 @@ dialog .grid label {
     gap: 0;
     margin: 0;
     padding: 7px 3px calc(7px + env(safe-area-inset-bottom));
-    background: #0c3024;
+    background: #102c4c;
     border-top: 1px solid var(--line);
     overflow: visible;
   }
@@ -917,14 +919,14 @@ dialog .grid label {
     font-size: clamp(10px, 2.8vw, 13px);
     line-height: 1.2;
     border: none;
-    color: #c2d6ca;
+    color: #c4dff9;
     height: 49px;
     padding: 0;
     gap: 5px;
     background: none;
   }
   .workspace nav button.active {
-    color: var(--mint);
+    color: var(--sunset);
   }
   .workspace nav button svg {
     display: block;
@@ -939,9 +941,9 @@ dialog .grid label {
     order: 3;
     flex: 0 0 44px;
     border-radius: 50%;
-    background: var(--mint);
+    background: var(--sunset);
     height: 44px;
-    color: #09271b;
+    color: #081b35;
   }
   .workspace nav button:nth-child(3) {
     order: 4;
@@ -974,12 +976,12 @@ dialog .grid label {
   justify-content: space-between;
   gap: 8px;
   font-size: 13px;
-  color: #afcdbd;
+  color: #c4dff9;
   margin: 0 0 12px;
 }
 .eventPhase button {
   font-size: 12px;
-  color: var(--mint);
+  color: var(--sunset);
   padding: 8px;
   flex-shrink: 0;
 }
@@ -1060,20 +1062,20 @@ dialog .grid label {
   transform: rotate(90deg);
 }
 .categories .costRow b {
-  color: #fff6e6;
+  color: #ffffff;
 }
 .categories .costRow small {
   line-height: 1.25;
 }
 .categories .costHead {
-  color: #afcdbd;
+  color: #c4dff9;
   font-size: 12px;
 }
 .categories .costTotal {
   border-top: 1px solid var(--line);
 }
 .categories .costTotal b {
-  color: var(--mint);
+  color: #c4dff9;
 }
 .categories details[open] {
   padding-bottom: 12px;
@@ -1106,7 +1108,7 @@ dialog .grid label {
 .categoryPicker .row button {
   background: none;
   border: none;
-  color: var(--mint);
+  color: var(--sunset);
   padding: 8px 0;
 }
 .categoryPicker label {
@@ -1114,7 +1116,7 @@ dialog .grid label {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  color: #fff6e6;
+  color: #ffffff;
   cursor: pointer;
   min-height: 46px;
   margin: 0;
@@ -1126,12 +1128,12 @@ dialog .grid label {
 }
 .categoryPicker small {
   display: block;
-  color: #afcdbd;
+  color: #c4dff9;
 }
 .categoryPicker input {
   flex: 0 0 21px;
   height: 21px;
-  accent-color: var(--mint);
+  accent-color: var(--sunset);
   margin: 0;
 }
 
@@ -1153,7 +1155,7 @@ dialog .grid label {
   min-width: 0;
   min-height: 48px;
   margin: 0;
-  color: #fff6e6;
+  color: #ffffff;
 }
 .categoryLine label:has(input) {
   cursor: pointer;
@@ -1163,7 +1165,7 @@ dialog .grid label {
   height: 21px;
   flex: none;
   margin: 0;
-  accent-color: var(--mint);
+  accent-color: var(--sunset);
 }
 .categoryLine > span {
   text-align: right;
@@ -1173,13 +1175,13 @@ dialog .grid label {
   display: block;
   background: none;
   border: none;
-  color: var(--mint);
+  color: var(--sunset);
   padding: 7px 0 7px 10px;
   margin-left: auto;
 }
 .categoryLine.inactive label,
 .categoryLine.inactive > span {
-  color: #a9c3b6;
+  color: #c4dff9;
 }
 .categoryNote {
   font-size: 13px;
@@ -1229,7 +1231,7 @@ dialog:has(.categoryForm) {
   border-radius: 24%;
 }
 input::placeholder {
-  color: #9ebaae;
+  color: #c4dff9;
 }
 @media (max-height: 480px) {
   dialog:has(.categoryForm) {
@@ -1253,8 +1255,8 @@ input::placeholder {
   font-weight: 600;
   letter-spacing: 0.01em;
   margin: 18px 0 0;
-  color: var(--mint);
-  background: #194333;
+  color: var(--sunset);
+  background: #173b60;
   border-radius: 9px;
   padding: 9px 12px;
 }
@@ -1274,7 +1276,7 @@ input::placeholder {
 .dayTotals {
   border-top: 1px solid var(--line);
   padding: 7px 4px;
-  color: #bbd4c7;
+  color: #c4dff9;
   font-variant-numeric: tabular-nums;
 }
 .dayTotals > div {
@@ -1301,7 +1303,7 @@ input::placeholder {
 }
 .record > button.lineItem:hover,
 .record > button.lineItem[aria-expanded="true"] {
-  background: #194333;
+  background: #173b60;
   border-radius: 8px;
 }
 .recordActions {
@@ -1312,7 +1314,7 @@ input::placeholder {
 }
 .recordActions button {
   min-height: 42px;
-  color: var(--mint);
+  color: var(--sunset);
 }
 .recordActions .deleteEntry {
   color: #ffb3a6;
@@ -1326,12 +1328,12 @@ input::placeholder {
   padding: 2px 7px;
   font-size: 12px;
   font-weight: 600;
-  background: #284728;
-  color: #d0f675;
+  background: #432637;
+  color: var(--expense);
 }
 .entryType.settlementType {
-  background: #163c50;
-  color: #a4daff;
+  background: #103c3d;
+  color: var(--settled);
 }
 .recordActions {
   flex-wrap: wrap;
@@ -1358,9 +1360,50 @@ input::placeholder {
   font-size: 13px;
 }
 .filters button[aria-pressed="true"] {
-  background: var(--mint);
-  color: #071e18;
+  background: var(--sunset);
+  color: #081b35;
 }
 .switcher select {
   min-width: 0;
+}
+
+.dashboardSun {
+  float: right;
+  width: 56px;
+  height: 28px;
+  margin: 18px 5px 0 8px;
+  border-radius: 55px 55px 0 0;
+  background: linear-gradient(#ffda8c, var(--sunset));
+  box-shadow: 0 0 26px #ff9a4470;
+  position: relative;
+}
+.dashboardSun::after {
+  content: "";
+  position: absolute;
+  left: -5%;
+  bottom: -6px;
+  width: 110%;
+  height: 2px;
+  background: var(--sunset);
+  box-shadow: 0 5px 0 -0.4px var(--sunset);
+}
+.personal summary {
+  color: #ffb875;
+}
+.categories .costRow b.expenseAmount,
+b.expenseAmount,
+.statement b.expenseAmount,
+.personalBill b.expenseAmount {
+  color: var(--expense);
+}
+b.settledAmount,
+.statement b.settledAmount,
+.personalBill b.settledAmount {
+  color: var(--settled);
+}
+@media (max-width: 350px) {
+  .dashboardSun {
+    width: 39px;
+    height: 20px;
+  }
 }

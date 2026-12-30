@@ -16,7 +16,7 @@ function checkRelease(root = process.cwd()) {
   assert.match(html, /rel="manifest" href="\/manifest.json"/);
   assert.match(html, /name="theme-color"/);
   assert.match(html, /apple-touch-icon/);
-  assert.ok(html.includes("/vj-180.png?v=trilha1"));
+  assert.ok(html.includes("/vj-180.png?v=horizonte1"));
   const symbol =
     "data:image/svg+xml;base64," +
     fs.readFileSync(path.join(root, "src/app/icon.svg")).toString("base64");
@@ -32,9 +32,9 @@ function checkRelease(root = process.cwd()) {
   for (const size of [180, 192, 512]) {
     const versioned =
       size === 180
-        ? "/vj-180.png?v=trilha1"
+        ? "/vj-180.png?v=horizonte1"
         : manifest.icons.find((i) => i.sizes === size + "x" + size)?.src;
-    assert.equal(versioned, "/vj-" + size + ".png?v=trilha1");
+    assert.equal(versioned, "/vj-" + size + ".png?v=horizonte1");
     const asset = versioned.split("?")[0];
     assert.equal(asset, "/vj-" + size + ".png");
     assert.ok(
@@ -68,7 +68,7 @@ function checkRelease(root = process.cwd()) {
     project,
     project + ".firebaseapp.com",
     symbol,
-    "/viaja-junto.svg?v=trilha1",
+    "/viaja-junto.svg?v=horizonte1",
     "Acesse sua conta",
     "Instalar app",
     "beforeinstallprompt",

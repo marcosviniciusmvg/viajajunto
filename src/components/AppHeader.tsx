@@ -12,7 +12,7 @@ export function AppHeader({
     <header>
       <div>
         <img
-          src="/viaja-junto.svg?v=trilha1"
+          src="/viaja-junto.svg?v=horizonte1"
           width="218"
           height="40"
           alt="Viaja Junto"

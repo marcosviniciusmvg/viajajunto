@@ -11,6 +11,7 @@ const files = [
     "viaja-junto-marinho.svg",
     "viaja-junto-marinho.png",
     "icone.png",
+    "favicon.ico",
     "vj-180.png",
     "vj-192.png",
     "vj-512.png",

@@ -141,7 +141,7 @@ export function QuotaFields({
               <Input
                 type="color"
                 name="color"
-                defaultValue={category?.color ?? "#bde831"}
+                defaultValue={category?.color ?? "#ff9a44"}
               />
             </label>
           </div>

@@ -159,18 +159,20 @@ export function SummaryCards({
     <>
       <div className="pair">
         <span>Você já pagou em despesas</span>
-        <b>{money(g?.paid ?? 0)}</b>
+        <b className={(g?.paid ?? 0) ? "expenseAmount" : undefined}>
+          {money(g?.paid ?? 0)}
+        </b>
       </div>
       {sent > 0 && (
         <div className="pair">
           <span>Transferências realizadas</span>
-          <b>{money(sent)}</b>
+          <b className={"settledAmount"}>{money(sent)}</b>
         </div>
       )}
       {received > 0 && (
         <div className="pair">
           <span>Transferências recebidas</span>
-          <b>{money(received)}</b>
+          <b className={"settledAmount"}>{money(received)}</b>
         </div>
       )}
     </>
@@ -187,7 +189,13 @@ export function SummaryCards({
         .map((e, j) => (
           <div key={j} className="pair">
             <EntryDescription d={d} entry={e} />
-            <b>{money(e.value)}</b>
+            <b
+              className={
+                e.cat === settlement ? "settledAmount" : "expenseAmount"
+              }
+            >
+              {money(e.value)}
+            </b>
           </div>
         ))}
     </div>
@@ -203,6 +211,7 @@ export function SummaryCards({
                 <h2>Ainda não há despesas</h2>
               ) : (
                 <>
+                  <span aria-hidden="true" className="dashboardSun" />
                   <h2 className={tone(g.balance)}>
                     {g.balance < 0
                       ? "Você tem a pagar"
@@ -327,7 +336,9 @@ export function SummaryCards({
                     <span className="dot" style={{ background: c.color }} />
                     {c.name}
                   </span>
-                  <b>{money(value)}</b>
+                  <b className={value ? "expenseAmount" : undefined}>
+                    {money(value)}
+                  </b>
                 </div>
               ) : (
                 <details key={j}>
@@ -338,7 +349,13 @@ export function SummaryCards({
                     ) : (
                       <small>Não participa</small>
                     )}
-                    <b>{money(paymentsByCategory[j])}</b>
+                    <b
+                      className={
+                        paymentsByCategory[j] ? "expenseAmount" : undefined
+                      }
+                    >
+                      {money(paymentsByCategory[j])}
+                    </b>
                   </summary>
                   <p>
                     {c.criterion && <b>{c.criterion}. </b>}
@@ -372,7 +389,9 @@ export function SummaryCards({
                 <div className="costRow costTotal">
                   <b>Total</b>
                   <b>{money(g.due)}</b>
-                  <b>{money(g.paid)}</b>
+                  <b className={g.paid ? "expenseAmount" : undefined}>
+                    {money(g.paid)}
+                  </b>
                 </div>
                 <small>
                   “Eu paguei” inclui só despesas. Os acertos ficam separados.
