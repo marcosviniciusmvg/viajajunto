@@ -1,4 +1,4 @@
-import { statementDays, type Trip } from "@/lib/calc";
+import { settlement, statementDays, type Trip } from "@/lib/calc";
 import { EntryDescription } from "./EntryDescription";
 const dateLabel = (date: string) => date.split("-").reverse().join("/");
 type Selection = { selected: string; toggle: (key: string) => void };
@@ -85,6 +85,17 @@ export function Statement({
                 <EntryDescription d={d} entry={entry} showDate={false} />
                 <span>
                   <b>{money(entry.value)}</b>
+                  {!paymentsOnly && (
+                    <span
+                      className={
+                        entry.cat === settlement
+                          ? "entryType settlementType"
+                          : "entryType"
+                      }
+                    >
+                      {entry.cat === settlement ? "Acerto" : "Pagamento"}
+                    </span>
+                  )}
                 </span>
               </StatementRow>
             );

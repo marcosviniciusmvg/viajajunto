@@ -8,21 +8,23 @@ export function EntryDescription({
   entry: Entry;
   showDate?: boolean;
 }) {
-  const payment = e.cat === settlement;
+  const isSettlement = e.cat === settlement;
   return (
     <span className="entryDescription">
       <b>{e.name}</b>
-      <small className={payment ? "even" : ""}>
-        {payment
+      <small className={isSettlement ? "even" : ""}>
+        {isSettlement
           ? d.groups[e.from].name + " → " + d.groups[e.to!].name
           : "Pagou · " + d.groups[e.from].name}
       </small>
-      <small>
-        {payment
-          ? "Transferência"
-          : d.categories.find((c) => c.id === e.cat)?.name}
-        {showDate && " · " + e.date.split("-").reverse().join("/")}
-      </small>
+      {(!isSettlement || showDate) && (
+        <small>
+          {isSettlement
+            ? "Transferência"
+            : d.categories.find((c) => c.id === e.cat)?.name}
+          {showDate && " · " + e.date.split("-").reverse().join("/")}
+        </small>
+      )}
     </span>
   );
 }
