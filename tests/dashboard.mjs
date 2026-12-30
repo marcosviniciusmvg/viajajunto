@@ -1,6 +1,13 @@
+import { statementDays } from "../src/lib/calc.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { calculate, breakdown, defaults, settlement } from "../src/lib/calc.ts";
+import {
+  paidByCategory,
+  calculate,
+  breakdown,
+  defaults,
+  settlement,
+} from "../src/lib/calc.ts";
 test("Demonstrativo pessoal reconcilia os centavos sem cobrar cotas zero", () => {
   for (let n = 2; n <= 60; n++) {
     const data = {
@@ -50,4 +57,52 @@ test("Acertos parciais alteram o saldo e preservam a despesa", () => {
     rows.map((r) => r.balance),
     [300, -300],
   );
+});
+
+test("Eu paguei soma despesas por categoria, inclusive com cota zero, sem misturar acertos", () => {
+  const data = {
+    categories: [{ id: 9, disabled: true }, { id: 0 }, { id: 6 }],
+    groups: [{ weights: [0, 1, 1] }, { weights: [1, 1, 1] }],
+    entries: [
+      { cat: 9, from: 0, value: 500 },
+      { cat: 9, from: 0, value: 250 },
+      { cat: 0, from: 1, value: 3000 },
+      { cat: 6, from: 0, value: 100 },
+      { cat: settlement, from: 0, to: 1, value: 200 },
+    ],
+  };
+  assert.deepEqual(paidByCategory(data, 0), [750, 0, 100]);
+  assert.deepEqual(paidByCategory(data, 1), [0, 3000, 0]);
+  calculate(data).rows.forEach((r, i) =>
+    assert.equal(
+      paidByCategory(data, i).reduce((s, v) => s + v, 0),
+      r.paid,
+    ),
+  );
+});
+
+test("Extrato por dia mantém o índice original e separa despesas de transferências", () => {
+  const entries = [
+    { date: "2026-12-30", cat: 0, value: 1500 },
+    { date: "2027-01-01", cat: settlement, value: 300 },
+    { date: "2026-12-30", cat: settlement, value: 600 },
+    { date: "2026-12-29", cat: 2, value: 120 },
+    { date: "2026-12-30", cat: 2, value: 501 },
+  ];
+  const days = statementDays(entries);
+  assert.deepEqual(
+    days.map((d) => d.indices),
+    [[1], [4, 2, 0], [3]],
+  );
+  assert.deepEqual(days[1], {
+    date: "2026-12-30",
+    expenses: 2001,
+    payments: 600,
+    indices: [4, 2, 0],
+  });
+  assert.deepEqual(
+    statementDays(entries, true).map((d) => d.indices),
+    [[1], [2]],
+  );
+  assert.deepEqual(statementDays([], true), []);
 });

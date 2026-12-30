@@ -1,6 +1,12 @@
 import { EntryDescription } from "./EntryDescription";
 import { useState } from "react";
-import { settlement, breakdown, type Trip, type calculate } from "@/lib/calc";
+import {
+  paidByCategory,
+  settlement,
+  breakdown,
+  type Trip,
+  type calculate,
+} from "@/lib/calc";
 import { groupKey, preference } from "@/lib/sharing";
 import { ChevronRight } from "lucide-react";
 export const money = (n: number) =>
@@ -155,6 +161,7 @@ export function SummaryCards({
     .map((t, j) => ({ ...t, j, c: d.categories[j] }))
     .filter((t) => t.value > 0)
     .sort((a, b) => b.value - a.value);
+  const paymentsByCategory = g ? paidByCategory(d, i) : [];
   const shares = g ? breakdown(g.weights, totals, g.due) : [];
   const payments = transfers.filter((t) => t.from === i || t.to === i);
   const sent = d.entries.reduce(
@@ -313,6 +320,13 @@ export function SummaryCards({
                 ))}
               </div>
             )}
+            {g && (
+              <div className="costRow costHead">
+                <span>Categoria</span>
+                <span>Minha parte</span>
+                <span>Eu paguei</span>
+              </div>
+            )}
             {spent.map(({ j, c, count, value }) =>
               !g ? (
                 <div className="pair" key={j}>
@@ -322,20 +336,16 @@ export function SummaryCards({
                   </span>
                   <b>{money(value)}</b>
                 </div>
-              ) : !g.weights[j] ? (
-                <div className="pair skipped" key={j}>
-                  <span>
-                    {c.icon} {c.name}
-                  </span>
-                  <small>Não participa</small>
-                </div>
               ) : (
                 <details key={j}>
-                  <summary>
-                    <span>
-                      {c.icon} {c.name}
-                    </span>
-                    <b>{money(shares[j])}</b>
+                  <summary className="costRow">
+                    <span>{c.name}</span>
+                    {g.weights[j] ? (
+                      <b>{money(shares[j])}</b>
+                    ) : (
+                      <small>Não participa</small>
+                    )}
+                    <b>{money(paymentsByCategory[j])}</b>
                   </summary>
                   <div className="pair">
                     <span>Total da categoria</span>
@@ -357,7 +367,11 @@ export function SummaryCards({
                     <span>Sua participação</span>
                     <b>{money(shares[j])}</b>
                   </div>
-                  {value % count !== 0 && (
+                  <div className="pair">
+                    <span>Pagamento em despesas</span>
+                    <b>{money(paymentsByCategory[j])}</b>
+                  </div>
+                  {!!g.weights[j] && value % count !== 0 && (
                     <small>
                       O valor por cota é aproximado. Os centavos são compensados
                       na divisão.
@@ -365,6 +379,18 @@ export function SummaryCards({
                   )}
                 </details>
               ),
+            )}
+            {g && (
+              <>
+                <div className="costRow costTotal">
+                  <b>Total</b>
+                  <b>{money(g.due)}</b>
+                  <b>{money(g.paid)}</b>
+                </div>
+                <small>
+                  “Eu paguei” inclui só despesas. Os acertos ficam separados.
+                </small>
+              </>
             )}
           </div>
         )}

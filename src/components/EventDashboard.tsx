@@ -7,7 +7,7 @@ import { createEvent } from "@/firebase/events";
 import { inputCents } from "@/lib/money";
 import { parseBR } from "@/lib/date";
 import { AppHeader } from "./AppHeader";
-import { EntryDescription } from "./EntryDescription";
+import { Statement, StatementRow } from "./Statement";
 import { EntryFields } from "./EntryFields";
 import { CategoryPicker } from "./CategoryPicker";
 import { selectCategories, participantWeights } from "@/lib/calc";
@@ -297,12 +297,29 @@ export default function EventDashboard() {
       await change({ op: "save", data });
     });
   }
+  const [selectedRecord, setRecord] = useState("");
+  useEffect(() => setRecord(""), [revision, tab]);
+  const selection = { selected: selectedRecord, toggle: setRecord };
+  function removeRecord(i: number) {
+    if (!edit || busy) return;
+    const record = d.entries[i];
+    if (
+      !confirm("Excluir “" + record.name + "” de " + money(record.value) + "?")
+    )
+      return;
+    setRecord("");
+    run(async () => {
+      const data = structuredClone(d);
+      data.entries.splice(i, 1);
+      await change({ op: "save", data });
+    });
+  }
   function remove() {
+    if (modal === "Lançamento") return removeRecord(index);
     if (!confirm("Confirmar exclusão?")) return;
     run(async () => {
       const data = structuredClone(d);
-      if (modal === "Categoria") removeCategory(data, index);
-      else data.entries.splice(index, 1);
+      removeCategory(data, index);
       await change({ op: "save", data });
     });
   }
@@ -485,22 +502,13 @@ export default function EventDashboard() {
                     <h2>Lançamentos</h2>
                     {edit && <Button onClick={newEntry}>＋ Novo</Button>}
                   </div>
-                  {!d.entries.length && <p>Sem lançamentos.</p>}
-                  {d.entries
-                    .map((e, i) => (
-                      <div className="lineItem" key={i}>
-                        <EntryDescription d={d} entry={e} />
-                        <span>
-                          {money(e.value)}
-                          {edit && (
-                            <button onClick={() => open("Lançamento", i)}>
-                              Editar
-                            </button>
-                          )}
-                        </span>
-                      </div>
-                    ))
-                    .reverse()}
+                  <Statement
+                    d={d}
+                    money={money}
+                    selection={edit && !busy ? selection : undefined}
+                    onRemove={removeRecord}
+                    onEdit={(i) => open("Lançamento", i)}
+                  />
                 </div>
               )}
               {tab === 2 && (
@@ -574,20 +582,29 @@ export default function EventDashboard() {
                   <div className="panel">
                     <h2>Quem paga a quem</h2>
                     {transfers.map((t, i) => (
-                      <div key={i} className="lineItem">
+                      <StatementRow
+                        key={i}
+                        id={"suggestion" + i}
+                        selection={payable && !busy ? selection : undefined}
+                        actions={
+                          <button
+                            onClick={() => {
+                              setRecord("");
+                              open("Lançamento", -1, i);
+                            }}
+                          >
+                            Registrar pagamento
+                          </button>
+                        }
+                      >
                         <span>
                           {rows[t.from].name}
                           <small>Para {rows[t.to].name}</small>
                         </span>
                         <span>
-                          {money(t.value)}
-                          {payable && (
-                            <button onClick={() => open("Lançamento", -1, i)}>
-                              Registrar
-                            </button>
-                          )}
+                          <b>{money(t.value)}</b>
                         </span>
-                      </div>
+                      </StatementRow>
                     ))}
                     {!transfers.length && (
                       <p>
@@ -599,26 +616,14 @@ export default function EventDashboard() {
                   </div>
                   <div className="panel">
                     <h2>Acertos registrados</h2>
-                    {!d.entries.some((e) => e.cat === settlement) && (
-                      <p>Nenhum acerto registrado.</p>
-                    )}
-                    {d.entries
-                      .map((e, i) =>
-                        e.cat === settlement ? (
-                          <div className="lineItem" key={i}>
-                            <EntryDescription d={d} entry={e} />
-                            <span>
-                              {money(e.value)}
-                              {edit && (
-                                <button onClick={() => open("Lançamento", i)}>
-                                  Editar
-                                </button>
-                              )}
-                            </span>
-                          </div>
-                        ) : null,
-                      )
-                      .reverse()}
+                    <Statement
+                      d={d}
+                      paymentsOnly
+                      money={money}
+                      selection={edit && !busy ? selection : undefined}
+                      onRemove={removeRecord}
+                      onEdit={(i) => open("Lançamento", i)}
+                    />
                   </div>
                 </>
               )}

@@ -253,3 +253,34 @@ export function participantWeights(
       : read(i),
   );
 }
+
+export function paidByCategory(trip: Trip, group: number) {
+  const paid = new Map<number, number>();
+  for (const e of trip.entries) {
+    if (e.from === group && e.cat !== settlement)
+      paid.set(e.cat, (paid.get(e.cat) ?? 0) + e.value);
+  }
+  return trip.categories.map((c) => paid.get(c.id) ?? 0);
+}
+
+// Mantém o índice persistido para editar a entrada certa após ordenar o extrato.
+export function statementDays(entries: Entry[], paymentsOnly = false) {
+  const days = new Map<
+    string,
+    { date: string; expenses: number; payments: number; indices: number[] }
+  >();
+  for (let index = entries.length - 1; index >= 0; index--) {
+    const entry = entries[index];
+    const payment = entry.cat === settlement;
+    if (paymentsOnly && !payment) continue;
+    let day = days.get(entry.date);
+    if (!day) {
+      day = { date: entry.date, expenses: 0, payments: 0, indices: [] };
+      days.set(entry.date, day);
+    }
+    day.indices.push(index);
+    if (payment) day.payments += entry.value;
+    else day.expenses += entry.value;
+  }
+  return Array.from(days.values()).sort((a, b) => b.date.localeCompare(a.date));
+}

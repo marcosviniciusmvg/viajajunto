@@ -1,5 +1,13 @@
 import { settlement, type Trip, type Entry } from "@/lib/calc";
-export function EntryDescription({ d, entry: e }: { d: Trip; entry: Entry }) {
+export function EntryDescription({
+  d,
+  entry: e,
+  showDate = true,
+}: {
+  d: Trip;
+  entry: Entry;
+  showDate?: boolean;
+}) {
   const payment = e.cat === settlement;
   return (
     <span className="entryDescription">
@@ -12,8 +20,8 @@ export function EntryDescription({ d, entry: e }: { d: Trip; entry: Entry }) {
       <small>
         {payment
           ? "Transferência"
-          : d.categories.find((c) => c.id === e.cat)?.name}{" "}
-        · {e.date.split("-").reverse().join("/")}
+          : d.categories.find((c) => c.id === e.cat)?.name}
+        {showDate && " · " + e.date.split("-").reverse().join("/")}
       </small>
     </span>
   );
