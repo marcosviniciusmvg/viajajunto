@@ -6,7 +6,7 @@ Aplicativo para dividir despesas de viagens, festas e encontros. Next.js exporta
 
 ## Uso
 
-Entre com Google ou crie uma conta com e-mail e senha. Confirme o endereço antes de abrir seus eventos. Em Novo evento, escolha um nome. Cadastre pessoas, casais ou famílias na aba Cotas. Cada grupo financeiro pode existir sem conta no aplicativo.
+Entre com Google ou crie uma conta com e-mail e senha. Confirme o endereço antes de abrir seus eventos. Em Novo evento, escolha um nome. Cadastre pessoas, casais ou famílias na aba Divisão. Cada grupo financeiro pode existir sem conta no aplicativo.
 
 As categorias têm nome, cor, ícone e cotas próprias. Use zero para excluir um participante de uma categoria. Alterações recalculam todo o evento. Só é possível excluir categorias sem lançamentos associados.
 
@@ -16,9 +16,9 @@ O proprietário concede acesso pelo e-mail cadastrado. Editores gerenciam partic
 
 ## Painel e compartilhamento
 
-O evento é selecionado no topo. No celular, a barra inferior abre Resumo, Lançamentos, Cotas e Acertos. O botão central permite lançar despesas para quem pode editar. No menu ficam categorias, novos eventos e, para o proprietário, permissões e compartilhamento.
+O evento é selecionado no topo. No celular, a barra inferior abre Resumo, Extrato, Divisão e Acertos. O botão central permite lançar despesas para quem pode editar. No menu ficam categorias, novos eventos e, para o proprietário, permissões e compartilhamento.
 
-Escolha uma pessoa, casal ou família no Resumo para ver o saldo parcial e conferir as cotas em “Como foi calculado?”. O navegador lembra a seleção por evento. O link individual tem prioridade sobre a seleção anterior. É um filtro, e todos com o link podem consultar o evento completo.
+Escolha uma pessoa, casal ou família no Resumo para ver o saldo parcial e abrir a conta em “Como chegamos a esse valor?”. Toque na categoria para conferir as cotas. O critério opcional descreve a divisão, sem preencher as cotas. No Extrato, filtre por pagamento, acerto ou categoria e toque no registro para ver sua parte. Em Acertos, alterne entre seus acertos e os de todos. O navegador lembra a seleção por evento. O link individual tem prioridade sobre a seleção anterior. É um filtro, e todos com o link podem consultar o evento completo.
 
 Em Compartilhar, a lista padrão prepara uma mensagem para WhatsApp com links individuais e um resumo geral. Valores são opcionais e retratam o momento do envio. Para listas extensas, use Copiar mensagem. As três modalidades compartilham a mesma validade. Alternar entre elas mantém os links ativos. Renovar ou revogar invalida todos os links anteriores.
 

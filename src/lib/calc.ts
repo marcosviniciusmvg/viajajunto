@@ -1,4 +1,13 @@
+export const criteria = [
+  "Por pessoa",
+  "Por família",
+  "Por dia",
+  "Por pessoa por dia",
+  "Por consumo",
+  "Personalizado",
+];
 export type Category = {
+  criterion?: string;
   disabled?: boolean;
   id: number;
   name: string;
@@ -264,7 +273,11 @@ export function paidByCategory(trip: Trip, group: number) {
 }
 
 // Mantém o índice persistido para editar a entrada certa após ordenar o extrato.
-export function statementDays(entries: Entry[], paymentsOnly = false) {
+export function statementDays(
+  entries: Entry[],
+  paymentsOnly = false,
+  include?: (entry: Entry) => boolean,
+) {
   const days = new Map<
     string,
     { date: string; expenses: number; payments: number; indices: number[] }
@@ -272,7 +285,7 @@ export function statementDays(entries: Entry[], paymentsOnly = false) {
   for (let index = entries.length - 1; index >= 0; index--) {
     const entry = entries[index];
     const payment = entry.cat === settlement;
-    if (paymentsOnly && !payment) continue;
+    if ((include && !include(entry)) || (paymentsOnly && !payment)) continue;
     let day = days.get(entry.date);
     if (!day) {
       day = { date: entry.date, expenses: 0, payments: 0, indices: [] };

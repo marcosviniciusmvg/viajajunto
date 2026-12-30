@@ -1,3 +1,4 @@
+import { criteria } from "./calc";
 import { calculate, icons, settlement, type Trip } from "./calc";
 export class Problem extends Error {
   constructor(
@@ -38,6 +39,7 @@ export function validate(d: Trip, previous?: Trip) {
         c.id !== settlement &&
         !ids.has(c.id) &&
         valid(c.name) &&
+        (c.criterion === undefined || criteria.includes(c.criterion)) &&
         c.name.length <= 40 &&
         icons.includes(c.icon) &&
         typeof c.color === "string" &&

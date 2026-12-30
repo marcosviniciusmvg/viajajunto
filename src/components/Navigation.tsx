@@ -19,8 +19,8 @@ import { useApp } from "@/contexts/AppContext";
 import { InstallApp } from "./InstallApp";
 const sections = [
   "Resumo",
-  "Lançamentos",
-  "Cotas",
+  "Extrato",
+  "Divisão",
   "Acertos",
   "Categorias",
   "Permissões",
@@ -97,7 +97,7 @@ const help = [
   ],
   [
     "Como começar?",
-    "Crie um evento. Em Cotas, adicione pessoas, casais ou famílias. Em Categorias, defina o que o grupo vai dividir.",
+    "Crie um evento. Em Divisão, adicione pessoas, casais ou famílias. Em Categorias, defina o que o grupo vai dividir.",
   ],
   [
     "Como excluir alguém do churrasco?",

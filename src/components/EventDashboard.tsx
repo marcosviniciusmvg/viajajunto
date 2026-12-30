@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState, useEffect, type FormEvent } from "react";
+import { useState, useEffect, type FormEvent } from "react";
 import { useApp } from "@/contexts/AppContext";
 import { useEvents } from "@/hooks/useEvents";
 import { createEvent } from "@/firebase/events";
@@ -18,7 +18,7 @@ import { EventNav, LoadingScreen } from "./Navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sharing } from "./Sharing";
-import { preference, parseLink } from "@/lib/sharing";
+import { groupKey, preference, parseLink } from "@/lib/sharing";
 import { AccountMenu } from "./Navigation";
 import { SummaryCards, result } from "@/components/SummaryCards";
 import {
@@ -90,7 +90,7 @@ export default function EventDashboard() {
     group = d.groups[index],
     entry = d.entries[index],
     transfer = transfers[pay];
-  const linked = useRef(false);
+
   const scope = guest ? "link:" + view.eventId : user?.uid + ":" + id;
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -132,7 +132,6 @@ export default function EventDashboard() {
     if (guest && view.eventId) {
       const target = parseLink(location.hash)?.group;
       if (target) preference(scope, target);
-      linked.current = true;
     }
   }, [guest, scope, view.eventId]);
   const verified = user?.emailVerified;
@@ -269,6 +268,7 @@ export default function EventDashboard() {
           id:
             category?.id ??
             Math.max(settlement, ...d.categories.map((c) => c.id)) + 1,
+          ...(val("criterion") ? { criterion: val("criterion") } : {}),
           color: val("color"),
           icon: val("icon"),
         };
@@ -297,8 +297,48 @@ export default function EventDashboard() {
       await change({ op: "save", data });
     });
   }
+  const [choice, setChoice] = useState<{ scope: string; value: string }>();
+  const selected =
+    choice?.scope === scope
+      ? choice.value
+      : (guest && view.eventId && typeof location !== "undefined"
+          ? parseLink(location.hash)?.group
+          : undefined) ||
+        preference(scope) ||
+        "";
+  const iPerson = rows.findIndex((r, j) => groupKey(r, j) === selected),
+    g = rows[iPerson];
+  const [everyone, setEveryone] = useState(false);
+  const mine = !!g && !everyone;
+  const related = (t: { from: number; to?: number }) =>
+    t.from === iPerson || t.to === iPerson;
+  function switchPerson(value: string) {
+    setChoice({ scope, value });
+    preference(scope, value);
+    setEveryone(false);
+    setRecord("");
+    window.scrollTo(0, 0);
+  }
+  const selector = !!rows.length && (
+    <label className="switcher">
+      Visualizando
+      <select
+        aria-label="Trocar participante"
+        value={g ? selected : "all"}
+        onChange={(e) => switchPerson(e.target.value)}
+      >
+        <option value="all">Todos os grupos</option>
+        {rows.map((r, j) => (
+          <option key={j} value={groupKey(r, j)}>
+            {r.name}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
   const [selectedRecord, setRecord] = useState("");
   useEffect(() => setRecord(""), [revision, tab]);
+  useEffect(() => setEveryone(false), [scope, tab]);
   const selection = { selected: selectedRecord, toggle: setRecord };
   function removeRecord(i: number) {
     if (!edit || busy) return;
@@ -476,16 +516,14 @@ export default function EventDashboard() {
                   )}
                 </div>
               )}
+              {(tab === 1 || tab === 3) && selector}
               {tab === 0 && (
                 <SummaryCards
                   key={scope}
-                  scope={scope}
+                  selected={selected}
+                  set={switchPerson}
+                  selector={selector}
                   guest={guest}
-                  initial={
-                    guest && !linked.current
-                      ? parseLink(location.hash)?.group
-                      : undefined
-                  }
                   d={d}
                   edit={edit}
                   add={() => open("Participante")}
@@ -499,13 +537,17 @@ export default function EventDashboard() {
               {tab === 1 && (
                 <div className="panel">
                   <div className="row">
-                    <h2>Lançamentos</h2>
+                    <h2>Extrato</h2>
                     {edit && <Button onClick={newEntry}>＋ Novo</Button>}
                   </div>
                   <Statement
                     d={d}
                     money={money}
-                    selection={edit && !busy ? selection : undefined}
+                    key={scope + selected + String(mine)}
+                    person={iPerson}
+                    onlyMine={mine}
+                    editable={edit && !busy}
+                    selection={selection}
                     onRemove={removeRecord}
                     onEdit={(i) => open("Lançamento", i)}
                   />
@@ -515,7 +557,7 @@ export default function EventDashboard() {
                 <>
                   <div className="panel">
                     <div className="row">
-                      <h2>Participantes</h2>
+                      <h2>Parte de cada grupo nas despesas</h2>
                       {edit && (
                         <Button onClick={() => open("Participante")}>
                           ＋ Participante
@@ -551,14 +593,16 @@ export default function EventDashboard() {
                       <Button onClick={() => setTab(4)}>Categorias ›</Button>
                     </div>
                     <p>
-                      Cota zero exclui o grupo. Alterações recalculam todas as
-                      despesas da categoria.
+                      Uma cota é uma parte da despesa. Quem tem duas paga o
+                      dobro de quem tem uma. Com zero, a pessoa não paga.{" "}
+                      {edit && "Alterar cotas recalcula toda a categoria."}
                     </p>
                     {d.categories.map((c, j) =>
                       c.disabled ? null : (
                         <details key={c.id}>
                           <summary>
-                            {c.icon} {c.name} · {totals[j].count} cotas
+                            {c.icon} {c.name} · {totals[j].count} cotas{" "}
+                            {c.criterion && " · " + c.criterion}
                           </summary>
                           {rows.map((r, i) => (
                             <div className="pair" key={i}>
@@ -580,36 +624,65 @@ export default function EventDashboard() {
               {tab === 3 && (
                 <>
                   <div className="panel">
-                    <h2>Quem paga a quem</h2>
-                    {transfers.map((t, i) => (
-                      <StatementRow
-                        key={i}
-                        id={"suggestion" + i}
-                        selection={payable && !busy ? selection : undefined}
-                        actions={
-                          <button
-                            onClick={() => {
-                              setRecord("");
-                              open("Lançamento", -1, i);
-                            }}
+                    <div className="row">
+                      <h2>{mine ? "Meus acertos" : "Quem paga a quem"}</h2>
+                      {g && (
+                        <button
+                          onClick={() => {
+                            setEveryone(!everyone);
+                            setRecord("");
+                          }}
+                        >
+                          {mine ? "Ver acertos de todos" : "Ver só os meus"}
+                        </button>
+                      )}
+                    </div>
+                    {phase === "open" && (
+                      <p>
+                        Valores provisórios. Aguarde o fechamento antes de
+                        pagar.
+                      </p>
+                    )}
+                    <details>
+                      <summary>Por que pagar a essa pessoa?</summary>
+                      <p>
+                        Para reduzir o número de transferências, somamos o saldo
+                        de cada grupo. Você pode pagar a alguém que não pagou
+                        diretamente uma despesa sua.
+                      </p>
+                    </details>
+                    {transfers.map(
+                      (t, i) =>
+                        (!mine || related(t)) && (
+                          <StatementRow
+                            key={i}
+                            id={"suggestion" + i}
+                            selection={payable && !busy ? selection : undefined}
+                            actions={
+                              <button
+                                onClick={() => {
+                                  setRecord("");
+                                  open("Lançamento", -1, i);
+                                }}
+                              >
+                                Registrar pagamento
+                              </button>
+                            }
                           >
-                            Registrar pagamento
-                          </button>
-                        }
-                      >
-                        <span>
-                          {rows[t.from].name}
-                          <small>Para {rows[t.to].name}</small>
-                        </span>
-                        <span>
-                          <b>{money(t.value)}</b>
-                        </span>
-                      </StatementRow>
-                    ))}
-                    {!transfers.length && (
+                            <span>
+                              {rows[t.from].name}
+                              <small>Para {rows[t.to].name}</small>
+                            </span>
+                            <span>
+                              <b>{money(t.value)}</b>
+                            </span>
+                          </StatementRow>
+                        ),
+                    )}
+                    {!transfers.some((t) => !mine || related(t)) && (
                       <p>
                         {d.entries.length
-                          ? "Tudo acertado!"
+                          ? "Nenhum acerto pendente."
                           : "Ainda não há despesas."}
                       </p>
                     )}
@@ -620,7 +693,11 @@ export default function EventDashboard() {
                       d={d}
                       paymentsOnly
                       money={money}
-                      selection={edit && !busy ? selection : undefined}
+                      key={scope + selected + String(mine)}
+                      person={iPerson}
+                      onlyMine={mine}
+                      editable={edit && !busy}
+                      selection={selection}
                       onRemove={removeRecord}
                       onEdit={(i) => open("Lançamento", i)}
                     />

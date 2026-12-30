@@ -1,3 +1,4 @@
+import { criteria } from "./../lib/calc";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { icons, type Trip } from "@/lib/calc";
@@ -112,6 +113,19 @@ export function QuotaFields({
               required
               defaultValue={category?.name}
             />
+          </label>
+          <label>
+            Critério da divisão (opcional)
+            <select name="criterion" defaultValue={category?.criterion ?? ""}>
+              <option value="">Sem descrição</option>
+              {criteria.map((v) => (
+                <option key={v}>{v}</option>
+              ))}
+            </select>
+            <small>
+              O critério só explica a divisão. Ajuste as cotas abaixo para
+              definir os valores.
+            </small>
           </label>
           <div className="grid">
             <label>

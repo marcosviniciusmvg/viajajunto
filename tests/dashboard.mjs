@@ -89,6 +89,13 @@ test("Extrato por dia mantém o índice original e separa despesas de transferê
     { date: "2026-12-29", cat: 2, value: 120 },
     { date: "2026-12-30", cat: 2, value: 501 },
   ];
+  const filtered = statementDays(entries, false, (entry) => entry.cat === 2);
+  assert.deepEqual(filtered[0], {
+    date: "2026-12-30",
+    expenses: 501,
+    payments: 0,
+    indices: [4],
+  });
   const days = statementDays(entries);
   assert.deepEqual(
     days.map((d) => d.indices),
