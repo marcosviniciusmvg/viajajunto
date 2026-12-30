@@ -88,6 +88,10 @@ export function EventNav({
 }
 const help = [
   [
+    "Como escolher as categorias da viagem?",
+    "Use Menu → Categorias → Escolher categorias. As categorias desativadas somem de novos lançamentos e das cotas. Os gastos anteriores continuam no saldo e no histórico.",
+  ],
+  [
     "Como encerrar ou reabrir o evento?",
     "No Resumo, o proprietário pode tocar em Alterar status. Em acerto só é possível registrar pagamentos. Para corrigir despesas ou pagamentos, volte a Em andamento. Finalize quando os saldos estiverem zerados.",
   ],

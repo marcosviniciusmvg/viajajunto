@@ -1,6 +1,6 @@
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
-import { settlement, type Trip } from "@/lib/calc";
+import { entryCategories, settlement, type Trip } from "@/lib/calc";
 export function EntryFields({
   d,
   index,
@@ -78,9 +78,10 @@ export function EntryFields({
           value={cat}
           onChange={(e) => setCat(+e.target.value)}
         >
-          {d.categories.map((c) => (
+          {entryCategories(d, index).map((c) => (
             <option value={c.id} key={c.id}>
               {c.icon} {c.name}
+              {c.disabled ? " (inativa)" : ""}
             </option>
           ))}
           <option value={settlement}>Acerto</option>

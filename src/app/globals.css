@@ -1,25 +1,25 @@
 :root,
 .dark {
-  --background: 212 67% 9.4%;
-  --foreground: 210 40% 98%;
-  --card: 211 58% 13%;
-  --card-foreground: 210 40% 98%;
-  --popover: 211 58% 13%;
-  --popover-foreground: 210 40% 98%;
-  --primary: 162 76% 58%;
-  --primary-foreground: 212 67% 9.4%;
-  --secondary: 211 40% 20%;
-  --secondary-foreground: 210 40% 98%;
-  --muted: 211 40% 20%;
-  --muted-foreground: 215 28% 65%;
-  --accent: 205 47% 23%;
-  --accent-foreground: 210 40% 98%;
+  --background: 164 62% 7%;
+  --foreground: 38 100% 95%;
+  --card: 161 52% 13%;
+  --card-foreground: 38 100% 95%;
+  --popover: 161 52% 13%;
+  --popover-foreground: 38 100% 95%;
+  --primary: 72 85% 54%;
+  --primary-foreground: 164 62% 7%;
+  --secondary: 157 45% 18%;
+  --secondary-foreground: 38 100% 95%;
+  --muted: 157 45% 18%;
+  --muted-foreground: 151 20% 70%;
+  --accent: 150 36% 24%;
+  --accent-foreground: 38 100% 95%;
   --destructive: 0 63% 31%;
-  --destructive-foreground: 210 40% 98%;
-  --border: 211 40% 20%;
-  --input: 211 40% 20%;
-  --ring: 162 76% 58%;
-  --chart-1: 162 76% 58%;
+  --destructive-foreground: 38 100% 95%;
+  --border: 157 45% 18%;
+  --input: 157 45% 18%;
+  --ring: 72 85% 54%;
+  --chart-1: 72 85% 54%;
   --chart-2: 212 100% 67%;
   --chart-3: 38 100% 62%;
   --chart-4: 217 61% 90%;
@@ -32,14 +32,14 @@
 }
 body {
   margin: 0;
-  background: #08172a;
-  color: #f4f8fc;
+  background: #071e18;
+  color: #fff6e6;
   font:
     15px/1.5 "Segoe UI",
     sans-serif;
-  --mint: #42e5b4;
-  --line: #233a55;
-  --panel: #0e2235;
+  --mint: #c4ed25;
+  --line: #29513f;
+  --panel: #103328;
   color-scheme: dark;
 }
 main,
@@ -49,7 +49,7 @@ header > div {
 }
 header {
   border-bottom: 1px solid var(--line);
-  background: #0b1c30;
+  background: #0b2b21;
 }
 header > div,
 section,
@@ -77,7 +77,7 @@ i {
   display: inline-block;
   font: bold 25px Arial;
   letter-spacing: -3px;
-  color: #08172a;
+  color: #071e18;
   background: var(--mint);
   border-radius: 11px;
   padding: 5px 12px 5px 9px;
@@ -94,7 +94,7 @@ select {
   border: 1px solid var(--line);
   border-radius: 10px;
   color: inherit;
-  background: #132c46;
+  background: #194333;
   padding: 10px 15px;
   max-width: 100%;
 }
@@ -109,14 +109,14 @@ button:hover {
 }
 .primary {
   background: var(--mint);
-  color: #061a2a;
+  color: #09271b;
   border-color: transparent;
 }
 small,
 label,
 th,
 p {
-  color: #a4b8cf;
+  color: #afc9bb;
 }
 small {
   font-size: 13px;
@@ -156,8 +156,8 @@ dialog {
 }
 .cards > div:first-child {
   background:
-    radial-gradient(circle at 110% -55%, #227869, transparent 70%), #0f313a;
-  border-color: #225850;
+    radial-gradient(circle at 110% -55%, #426e31, transparent 70%), #124832;
+  border-color: #42683d;
 }
 .cards b {
   display: block;
@@ -182,7 +182,7 @@ nav {
 nav button {
   background: none;
   border: none;
-  color: #a4b8cf;
+  color: #afc9bb;
   border-radius: 0;
   padding: 14px;
   white-space: nowrap;
@@ -227,7 +227,7 @@ tr:last-child td {
 .bar {
   height: 8px;
   border-radius: 6px;
-  background: #213650;
+  background: #244637;
   overflow: hidden;
   margin: 7px 0 16px;
 }
@@ -613,7 +613,7 @@ dialog .grid label {
   }
   .workspace nav small {
     padding: 14px 10px;
-    color: #89a3bb;
+    color: #95b6a4;
   }
   .workspace nav button {
     gap: 12px;
@@ -621,7 +621,7 @@ dialog .grid label {
   }
   .workspace nav .active {
     box-shadow: inset 3px 0 var(--mint);
-    background: #153b41;
+    background: #224f32;
   }
 }
 @media (max-width: 960px) {
@@ -668,7 +668,7 @@ dialog .grid label {
   text-overflow: ellipsis;
   white-space: nowrap;
   border: 0;
-  background: #0b1c30;
+  background: #0b2b21;
   margin: 0;
   padding: 8px 0;
 }
@@ -678,10 +678,10 @@ dialog .grid label {
   letter-spacing: 0;
   text-transform: none;
   font-style: normal;
-  background: #193550;
+  background: #20503c;
   border-radius: 20px;
   padding: 6px;
-  color: #d1e2f3;
+  color: #daeadc;
 }
 .eventTop img {
   width: 36px;
@@ -766,7 +766,7 @@ dialog .grid label {
   display: block;
   font-size: 12px;
   font-weight: 400;
-  color: #adc5d9;
+  color: #afcdbd;
 }
 .dash .panel .balanceRow,
 .picker .balanceRow {
@@ -793,8 +793,8 @@ dialog .grid label {
   margin: auto !important;
 }
 .personal {
-  background: linear-gradient(120deg, #12413f, #102741);
-  border-color: #286455;
+  background: linear-gradient(120deg, #155637, #103628);
+  border-color: #396242;
 }
 .personal strong {
   font-size: clamp(25px, 6vw, 34px);
@@ -804,7 +804,7 @@ dialog .grid label {
 }
 .switcher {
   margin: 0 0 14px;
-  color: #cae0ef;
+  color: #d9e6d8;
 }
 .switcher select {
   max-width: 65%;
@@ -832,8 +832,8 @@ dialog .grid label {
   margin-bottom: 14px;
 }
 .mutedStats {
-  color: #bbcee0;
-  background: #0c1e32;
+  color: #c3d9cb;
+  background: #102d24;
 }
 .bands {
   display: flex;
@@ -849,7 +849,7 @@ dialog .grid label {
 .share textarea {
   display: block;
   width: 100%;
-  background: #08182a;
+  background: #071e18;
   color: white;
   border-radius: 10px;
   font-size: 14px;
@@ -888,7 +888,7 @@ dialog .grid label {
   gap: 6px;
   background: var(--mint);
   border-radius: 10px;
-  color: #081729;
+  color: #071e18;
   padding: 10px;
   font-size: 14px;
   font-weight: bold;
@@ -907,7 +907,7 @@ dialog .grid label {
     gap: 0;
     margin: 0;
     padding: 7px 3px calc(7px + env(safe-area-inset-bottom));
-    background: #10263d;
+    background: #0c3024;
     border-top: 1px solid var(--line);
     overflow: visible;
   }
@@ -917,7 +917,7 @@ dialog .grid label {
     font-size: clamp(10px, 2.8vw, 13px);
     line-height: 1.2;
     border: none;
-    color: #b7cde1;
+    color: #c2d6ca;
     height: 49px;
     padding: 0;
     gap: 5px;
@@ -941,7 +941,7 @@ dialog .grid label {
     border-radius: 50%;
     background: var(--mint);
     height: 44px;
-    color: #07182c;
+    color: #09271b;
   }
   .workspace nav button:nth-child(3) {
     order: 4;
@@ -974,7 +974,7 @@ dialog .grid label {
   justify-content: space-between;
   gap: 8px;
   font-size: 13px;
-  color: #adc5d9;
+  color: #afcdbd;
   margin: 0 0 12px;
 }
 .eventPhase button {
@@ -1027,7 +1027,7 @@ dialog .grid label {
 }
 .categories summary b {
   float: right;
-  color: #f4f8fc;
+  color: #fff6e6;
   margin-left: 8px;
 }
 .categories summary:after {
@@ -1038,7 +1038,7 @@ dialog .grid label {
 .categories .skipped {
   border-top: 1px solid var(--line);
   padding: 15px 0;
-  color: #abc1d5;
+  color: #b8cec0;
 }
 .other > summary {
   padding: 6px 0 14px;
@@ -1051,5 +1051,112 @@ dialog .grid label {
 @media (max-width: 760px) {
   .dash > div:empty {
     display: none;
+  }
+}
+
+.categoryPicker {
+  margin: 16px 0 0;
+  border: none;
+  padding: 0;
+  min-width: 0;
+}
+.categoryPicker > b {
+  font-size: 16px;
+  font-weight: 650;
+  padding: 0;
+}
+.categoryPicker .row button {
+  background: none;
+  border: none;
+  color: var(--mint);
+  padding: 8px 0;
+}
+.categoryPicker label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #fff6e6;
+  cursor: pointer;
+  min-height: 46px;
+  margin: 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.categoryPicker label span {
+  min-width: 0;
+}
+.categoryPicker small {
+  display: block;
+  color: #afcdbd;
+}
+.categoryPicker input {
+  flex: 0 0 21px;
+  height: 21px;
+  accent-color: var(--mint);
+  margin: 0;
+}
+.manageCategories {
+  display: block;
+  width: 100%;
+  color: var(--mint);
+  padding: 13px 6px;
+  margin: 12px 0;
+}
+
+dialog:has(.categoryForm) {
+  overflow: hidden;
+  padding: 0;
+}
+.categoryForm {
+  max-height: 89dvh;
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+}
+.categoryForm .categoryPicker {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin-top: 8px;
+  padding-right: 4px;
+}
+.categoryForm .categoryPicker > b {
+  float: left;
+  width: 100%;
+  margin-bottom: 4px;
+}
+.categoryForm .categoryPicker p {
+  clear: both;
+  font-size: 14px;
+}
+.categoryForm footer {
+  position: static;
+  flex: none;
+  margin-top: 6px;
+  padding: 4px 0;
+}
+.categoryForm [role="alert"]:empty {
+  display: none;
+}
+.categoryForm input[type="checkbox"] {
+  scroll-margin-block: 18px;
+}
+.loading img,
+.eventTop img {
+  border-radius: 24%;
+}
+input::placeholder {
+  color: #9ebaae;
+}
+@media (max-height: 480px) {
+  dialog:has(.categoryForm) {
+    overflow: auto;
+  }
+  .categoryForm {
+    max-height: none;
+  }
+  .categoryForm .categoryPicker {
+    overflow: visible;
   }
 }

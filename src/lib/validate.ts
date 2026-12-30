@@ -32,7 +32,8 @@ export function validate(d: Trip, previous?: Trip) {
     names = new Set(["acerto"]);
   for (const c of cats) {
     check(
-      Number.isSafeInteger(c.id) &&
+      (c.disabled === undefined || typeof c.disabled === "boolean") &&
+        Number.isSafeInteger(c.id) &&
         c.id >= 0 &&
         c.id !== settlement &&
         !ids.has(c.id) &&

@@ -1,6 +1,6 @@
 import "./globals.css";
 import { AppProvider } from "@/contexts/AppContext";
-export const viewport = { themeColor: "#081728" };
+export const viewport = { themeColor: "#071e18" };
 export const metadata = {
   description:
     "Organize eventos e divida despesas por pessoa, casal ou família.",

@@ -7,6 +7,9 @@ import { createEvent } from "@/firebase/events";
 import { parseBR } from "@/lib/date";
 import { AppHeader } from "./AppHeader";
 import { EntryFields } from "./EntryFields";
+import { CategoryPicker } from "./CategoryPicker";
+import { selectCategories, participantWeights } from "@/lib/calc";
+import { types } from "./QuotaFields";
 import { QuotaFields } from "./QuotaFields";
 import { LoginScreen } from "./LoginScreen";
 import { EventNav, LoadingScreen } from "./Navigation";
@@ -33,6 +36,7 @@ type Menu =
   | "Recuperar senha"
   | "Evento"
   | "Participante"
+  | "Escolher categorias"
   | "Categoria"
   | "Lançamento"
   | "Compartilhar"
@@ -96,7 +100,9 @@ export default function EventDashboard() {
         ? "Participante"
         : !d.categories.length
           ? "Categoria"
-          : "Lançamento",
+          : !d.categories.some((c) => !c.disabled)
+            ? "Escolher categorias"
+            : "Lançamento",
     );
   }
   useEffect(() => {
@@ -133,7 +139,9 @@ export default function EventDashboard() {
     setCat(
       p >= 0
         ? settlement
-        : (d.entries[i]?.cat ?? d.categories[0]?.id ?? settlement),
+        : (d.entries[i]?.cat ??
+            d.categories.find((c) => !c.disabled)?.id ??
+            settlement),
     );
     setModal(m);
   }
@@ -168,7 +176,10 @@ export default function EventDashboard() {
       if (modal === "Evento") {
         const created = await createEvent({
           name,
-          categories: defaults,
+          categories: selectCategories(
+            defaults,
+            f.getAll("activeCategory").map(Number),
+          ),
           groups: [],
           entries: [],
         });
@@ -206,6 +217,11 @@ export default function EventDashboard() {
       )
         throw Error("Reabra o evento para editar.");
       const data = structuredClone(d);
+      if (modal === "Escolher categorias")
+        data.categories = selectCategories(
+          d.categories,
+          f.getAll("activeCategory").map(Number),
+        );
       if (modal === "Participante") {
         data.groups[group ? index : d.groups.length] = {
           ...(group
@@ -220,7 +236,12 @@ export default function EventDashboard() {
               }),
           name,
           type: val("type"),
-          weights: d.categories.map((_, i) => +val("w" + i)),
+          weights: participantWeights(
+            d,
+            index,
+            types.indexOf(val("type")) + 1,
+            (i) => +val("w" + i),
+          ),
         };
       }
       if (modal === "Categoria") {
@@ -236,6 +257,11 @@ export default function EventDashboard() {
         data.groups.forEach((g, i) => (g.weights[pos] = +val("w" + i)));
       }
       if (modal === "Lançamento") {
+        if (
+          cat !== entry?.cat &&
+          d.categories.some((c) => c.id === cat && c.disabled)
+        )
+          throw Error("Escolha uma categoria ativa.");
         if (!/^\d+([,.]\d{1,2})?$/.test(val("value")))
           throw Error("Informe o valor como 125,50.");
         if (Number(val("value").replace(",", ".")) <= 0)
@@ -513,24 +539,26 @@ export default function EventDashboard() {
                       Cota zero exclui o grupo. Alterações recalculam todas as
                       despesas da categoria.
                     </p>
-                    {d.categories.map((c, j) => (
-                      <details key={c.id}>
-                        <summary>
-                          {c.icon} {c.name} · {totals[j].count} cotas
-                        </summary>
-                        {rows.map((r, i) => (
-                          <div className="pair" key={i}>
-                            <span>{r.name}</span>
-                            <b>{r.weights[j] || "Não participa"}</b>
-                          </div>
-                        ))}
-                        {edit && (
-                          <Button onClick={() => open("Categoria", j)}>
-                            Editar cotas
-                          </Button>
-                        )}
-                      </details>
-                    ))}
+                    {d.categories.map((c, j) =>
+                      c.disabled ? null : (
+                        <details key={c.id}>
+                          <summary>
+                            {c.icon} {c.name} · {totals[j].count} cotas
+                          </summary>
+                          {rows.map((r, i) => (
+                            <div className="pair" key={i}>
+                              <span>{r.name}</span>
+                              <b>{r.weights[j] || "Não participa"}</b>
+                            </div>
+                          ))}
+                          {edit && (
+                            <Button onClick={() => open("Categoria", j)}>
+                              Editar cotas
+                            </Button>
+                          )}
+                        </details>
+                      ),
+                    )}
                   </div>
                 </>
               )}
@@ -602,30 +630,42 @@ export default function EventDashboard() {
                       </Button>
                     )}
                   </div>
-                  {d.categories.map((c, i) => (
-                    <div key={c.id} className="lineItem">
-                      <span>
-                        {c.icon} {c.name}
-                        <small>
-                          {totals[i].count} cotas ·{" "}
-                          {money(
-                            totals[i].count
-                              ? totals[i].value / totals[i].count
-                              : 0,
-                          )}{" "}
-                          por cota
-                        </small>
-                      </span>
-                      <span>
-                        {money(totals[i].value)}
-                        {edit && (
-                          <button onClick={() => open("Categoria", i)}>
-                            Editar
-                          </button>
-                        )}
-                      </span>
-                    </div>
-                  ))}
+                  {edit && d.categories.length > 0 && (
+                    <button
+                      className="manageCategories"
+                      onClick={() => open("Escolher categorias")}
+                    >
+                      Escolher categorias ·{" "}
+                      {d.categories.filter((c) => !c.disabled).length} de{" "}
+                      {d.categories.length} ativas
+                    </button>
+                  )}
+                  {d.categories.map((c, i) =>
+                    c.disabled ? null : (
+                      <div key={c.id} className="lineItem">
+                        <span>
+                          {c.icon} {c.name}
+                          <small>
+                            {totals[i].count} cotas ·{" "}
+                            {money(
+                              totals[i].count
+                                ? totals[i].value / totals[i].count
+                                : 0,
+                            )}{" "}
+                            por cota
+                          </small>
+                        </span>
+                        <span>
+                          {money(totals[i].value)}
+                          {edit && (
+                            <button onClick={() => open("Categoria", i)}>
+                              Editar
+                            </button>
+                          )}
+                        </span>
+                      </div>
+                    ),
+                  )}
                 </div>
               )}
               {tab === 5 && owner && (
@@ -666,7 +706,14 @@ export default function EventDashboard() {
           }}
           onCancel={() => setModal(undefined)}
         >
-          <form onSubmit={submit}>
+          <form
+            className={
+              modal === "Evento" || modal === "Escolher categorias"
+                ? "categoryForm"
+                : undefined
+            }
+            onSubmit={submit}
+          >
             <h2>{modal}</h2>
             {modal === "Status do evento" && (
               <>
@@ -713,6 +760,15 @@ export default function EventDashboard() {
                   required
                 />
               </label>
+            )}
+            {modal === "Evento" && <CategoryPicker categories={defaults} />}
+            {modal === "Escolher categorias" && (
+              <CategoryPicker
+                categories={d.categories}
+                used={d.entries
+                  .filter((e) => e.cat !== settlement)
+                  .map((e) => e.cat)}
+              />
             )}
             {(modal === "Participante" || modal === "Categoria") && (
               <QuotaFields d={d} index={index} modal={modal} remove={remove} />

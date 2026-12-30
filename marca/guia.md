@@ -1,15 +1,12 @@
-# Viaja Junto
+# Viaja Junto · Caminho compartilhado
 
-Use viaja-junto.svg em fundo escuro e viaja-junto-marinho.svg em fundo claro. Os PNGs correspondentes atendem a ferramentas sem suporte a SVG. Preserve a proporção e mantenha uma margem livre de pelo menos metade da altura do símbolo.
+Duas pessoas, duas montanhas e uma estrada. Use viaja-junto.svg em fundos escuros e viaja-junto-marinho.svg em fundos claros. O segundo nome foi mantido para compatibilidade. Há versões em PNG no diretório public.
 
-O símbolo está em icon.svg e icone.png. Para instalação, use vj-180.png no iOS e vj-192.png e vj-512.png no manifesto. Preserve a margem dos ícones para recortes arredondados.
-
-| Cor | Aplicação |
+| Cor | Uso |
 |---|---|
-| #081728 | Fundo dos ícones e tema |
-| #44E5B5 | Destaque principal |
-| #58A6FF | Destaque secundário |
-| #FFB83F | Acento |
-| #F5FAFF | Texto claro |
+| #004B2D | Verde-floresta do símbolo |
+| #C4ED25 | Lima das montanhas e das ações |
+| #FFF6E6 | Marfim dos viajantes, estrada e texto |
+| #071E18 | Fundo da interface |
 
-Use a fonte do sistema, com Segoe UI quando disponível. A versão pequena do ícone deve manter o símbolo sem texto.
+O símbolo está em icon.svg. Os ícones de instalação têm margem para recortes. Use vj-180.png no iOS e vj-192.png e vj-512.png no manifesto.

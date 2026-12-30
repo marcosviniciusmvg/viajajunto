@@ -1,4 +1,5 @@
 export type Category = {
+  disabled?: boolean;
   id: number;
   name: string;
   color: string;
@@ -224,4 +225,31 @@ export function breakdown(
     .slice(0, delta))
     part.value++;
   return shares.map((t) => t.value);
+}
+
+export function selectCategories(categories: Category[], ids: number[]) {
+  const selected = new Set(ids);
+  if (!categories.some((c) => selected.has(c.id)))
+    throw Error("Escolha pelo menos uma categoria.");
+  return categories.map(({ disabled, ...c }) =>
+    selected.has(c.id) ? c : { ...c, disabled: true },
+  );
+}
+export function entryCategories(d: Trip, index: number) {
+  return d.categories.filter(
+    (c) => !c.disabled || d.entries[index]?.cat === c.id,
+  );
+}
+export function participantWeights(
+  d: Trip,
+  index: number,
+  base: number,
+  read: (i: number) => number,
+) {
+  return d.categories.map((c, i) =>
+    c.disabled
+      ? (d.groups[index]?.weights[i] ??
+        (d.entries.some((e) => e.cat === c.id) ? 0 : base))
+      : read(i),
+  );
 }

@@ -77,7 +77,8 @@ export function QuotaFields({
               onChange={(e) => {
                 if (!group) {
                   const form = e.target.form!;
-                  d.categories.forEach((_, i) => {
+                  d.categories.forEach((c, i) => {
+                    if (c.disabled) return;
                     (
                       form.elements.namedItem("w" + i) as HTMLInputElement
                     ).value = String(e.target.selectedIndex + 1);
@@ -94,7 +95,9 @@ export function QuotaFields({
           {guide}
           <div className="quotaList">
             {d.categories.map((c, i) =>
-              weight(c.icon + " " + c.name, i, group?.weights[i] ?? 1),
+              c.disabled
+                ? null
+                : weight(c.icon + " " + c.name, i, group?.weights[i] ?? 1),
             )}
           </div>
         </>
@@ -124,7 +127,7 @@ export function QuotaFields({
               <Input
                 type="color"
                 name="color"
-                defaultValue={category?.color ?? "#42e5b4"}
+                defaultValue={category?.color ?? "#bde831"}
               />
             </label>
           </div>

@@ -34,7 +34,7 @@ Consulte [arquitetura e acesso](docs/blueprint.md) e [execução, backups e publ
 
 ## Identidade
 
-A [marca vetorial](marca/viaja-junto.svg) combina as três pessoas do Joga Junto com uma bússola central. Os arquivos para o navegador ficam em public e src/app/icon.svg.
+A [marca vetorial](marca/viaja-junto.svg) representa dois viajantes, montanhas e uma estrada. Os arquivos para o navegador ficam em public e src/app/icon.svg.
 
 ## Manutenção
 
@@ -47,3 +47,7 @@ No Resumo, o proprietário usa **Alterar status**. Eventos anteriores começam e
 No painel individual, abra cada categoria para conferir a sua parte. O total geral fica em Informações do evento. A busca aceita nomes sem acentos. O demonstrativo arredonda os centavos para fechar com o valor atribuído ao participante.
 
 Publique as regras de firestore.rules antes de distribuir a versão com status.
+
+## Categorias por evento
+
+Na criação ou em **Menu → Categorias → Escolher categorias**, marque apenas o que será usado. Proprietários e editores podem alterar essa lista em eventos em andamento. A seleção não muda outras viagens. Desativar oculta a categoria dos novos lançamentos e das cotas, sem remover despesas antigas. Grupos novos começam com cota zero nas categorias desativadas que já têm gastos. Reative para ajustar.
