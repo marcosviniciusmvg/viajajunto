@@ -6,7 +6,7 @@ Esta referência registra o que os dois projetos compartilham e o que é especí
 
 | Área | Referência | Viaja Junto |
 |---|---|---|
-| Interface | Next.js 14, React 18, TypeScript estrito, Tailwind e componentes Shadcn | LoginScreen, AppHeader, Navigation, SummaryCards, EntryFields e QuotaFields |
+| Interface | Next.js 16, React 19, TypeScript estrito, Tailwind e componentes Shadcn | LoginScreen, AppHeader, Navigation, SummaryCards, EntryFields e QuotaFields |
 | Conta | Firebase Auth com Google e e-mail | Perfil, verificação, saída, recuperação de senha e acesso anônimo por link de leitura |
 | Dados | Firestore com assinaturas por conta | useEventList acompanha os eventos, useEvents coordena seleção e link. A transação verifica a revisão antes de gravar. |
 | Preferência | Última seleção por UID no navegador | O evento é lembrado por conta. O grupo é lembrado por evento, separando o acesso com conta do acesso por link. Ao perder acesso ao evento, o app seleciona outro permitido. |

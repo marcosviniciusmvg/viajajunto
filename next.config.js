@@ -9,7 +9,7 @@ module.exports = {
         .readFileSync(require("node:path").join(__dirname, "src/app/icon.svg"))
         .toString("base64"),
   },
-  devIndicators: { buildActivity: false },
+  devIndicators: false,
   images: { unoptimized: true },
   experimental: { cpus: 2 },
 };
