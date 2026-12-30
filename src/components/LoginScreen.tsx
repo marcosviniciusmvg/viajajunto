@@ -40,7 +40,7 @@ export function LoginScreen({
   return (
     <main className="login">
       <div>
-        <img src="/viaja-junto.svg" width="252" alt="Viaja Junto" />
+        <img src="/viaja-junto.svg?v=trilha1" width="252" alt="Viaja Junto" />
         {local && <small>Ambiente de teste</small>}
         <div className="panel">
           {!recover && (

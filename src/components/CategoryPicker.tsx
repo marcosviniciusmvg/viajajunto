@@ -1,12 +1,6 @@
 import { useState } from "react";
 import type { Category } from "@/lib/calc";
-export function CategoryPicker({
-  categories,
-  used = [],
-}: {
-  categories: Category[];
-  used?: number[];
-}) {
+export function CategoryPicker({ categories }: { categories: Category[] }) {
   const [ids, set] = useState(() =>
     categories.filter((c) => !c.disabled).map((c) => c.id),
   );
@@ -44,7 +38,6 @@ export function CategoryPicker({
         <label key={c.id}>
           <span>
             {c.icon} {c.name}
-            {used.includes(c.id) && <small>Tem lançamentos</small>}
           </span>
           <input
             type="checkbox"
@@ -62,12 +55,6 @@ export function CategoryPicker({
         </label>
       ))}
       {!ids.length && <p role="alert">Escolha pelo menos uma categoria.</p>}
-      {used.length > 0 && (
-        <small>
-          Desativar preserva despesas, saldos e cotas anteriores. Reative para
-          ajustar as cotas.
-        </small>
-      )}
     </div>
   );
 }

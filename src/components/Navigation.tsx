@@ -38,7 +38,7 @@ const icons = [
 export function LoadingScreen() {
   return (
     <main className="loading" role="status">
-      <img width="84" height="84" src="/vj-192.png" alt="" />
+      <img width="84" height="84" src={process.env.APP_SYMBOL} alt="" />
       Carregando Viaja Junto…
     </main>
   );
@@ -89,7 +89,7 @@ export function EventNav({
 const help = [
   [
     "Como escolher as categorias da viagem?",
-    "Use Menu → Categorias → Escolher categorias. As categorias desativadas somem de novos lançamentos e das cotas. Os gastos anteriores continuam no saldo e no histórico.",
+    "Em Menu → Categorias, marque ou desmarque ao lado do nome. A mudança é salva automaticamente. As categorias desativadas somem de novos lançamentos e das cotas. Os gastos anteriores continuam no saldo e no histórico.",
   ],
   [
     "Como encerrar ou reabrir o evento?",

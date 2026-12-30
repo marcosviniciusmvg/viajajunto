@@ -11,7 +11,8 @@ test("Instalação usa a raiz sem chave de convite e ícones PNG nas dimensões 
       size === 180
         ? "/vj-180.png"
         : manifest.icons.find((i) => i.sizes === size + "x" + size).src;
-    const png = readFileSync("public" + src);
+    if (size !== 180) assert.equal(src, "/vj-" + size + ".png?v=trilha1");
+    const png = readFileSync("public" + src.split("?")[0]);
     assert.equal(png.toString("ascii", 1, 4), "PNG");
     assert.equal(png.readUInt32BE(16), size);
     assert.equal(png.readUInt32BE(20), size);

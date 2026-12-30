@@ -11,7 +11,12 @@ export function AppHeader({
   return (
     <header>
       <div>
-        <img src="/viaja-junto.svg" width="218" height="40" alt="Viaja Junto" />
+        <img
+          src="/viaja-junto.svg?v=trilha1"
+          width="218"
+          height="40"
+          alt="Viaja Junto"
+        />
         <section>
           {local && <small>Ambiente de teste</small>}
           {guest ? (

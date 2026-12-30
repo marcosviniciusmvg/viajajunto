@@ -10,7 +10,7 @@ export const metadata = {
     title: "Viaja Junto",
     statusBarStyle: "default",
   },
-  icons: { apple: "/vj-180.png" },
+  icons: { apple: "/vj-180.png?v=trilha1" },
   title: "Viaja Junto • Despesas compartilhadas",
 };
 export default function Layout({ children }: { children: React.ReactNode }) {

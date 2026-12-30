@@ -36,7 +36,6 @@ type Menu =
   | "Recuperar senha"
   | "Evento"
   | "Participante"
-  | "Escolher categorias"
   | "Categoria"
   | "Lançamento"
   | "Compartilhar"
@@ -94,15 +93,37 @@ export default function EventDashboard() {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [tab, scope]);
+  const [toggling, toggle] = useState<number | null>(null);
+  const [categoryError, setCategoryError] = useState("");
+  useEffect(() => setCategoryError(""), [id, tab]);
+  async function toggleCategory(categoryId: number) {
+    if (!edit || busy || toggling !== null) return;
+    setCategoryError("");
+    toggle(categoryId);
+    try {
+      const ids = d.categories
+        .filter((c) => (c.id === categoryId ? c.disabled : !c.disabled))
+        .map((c) => c.id);
+      const categories = selectCategories(d.categories, ids);
+      await change({ op: "save", data: { ...d, categories } });
+    } catch (error) {
+      setCategoryError(fail(error));
+    } finally {
+      toggle(null);
+    }
+  }
   function newEntry() {
+    if (d.categories.length && !d.categories.some((c) => !c.disabled)) {
+      setTab(4);
+      note("Marque uma categoria para lançar despesas.");
+      return;
+    }
     open(
       !rows.length
         ? "Participante"
         : !d.categories.length
           ? "Categoria"
-          : !d.categories.some((c) => !c.disabled)
-            ? "Escolher categorias"
-            : "Lançamento",
+          : "Lançamento",
     );
   }
   useEffect(() => {
@@ -217,11 +238,6 @@ export default function EventDashboard() {
       )
         throw Error("Reabra o evento para editar.");
       const data = structuredClone(d);
-      if (modal === "Escolher categorias")
-        data.categories = selectCategories(
-          d.categories,
-          f.getAll("activeCategory").map(Number),
-        );
       if (modal === "Participante") {
         data.groups[group ? index : d.groups.length] = {
           ...(group
@@ -321,7 +337,12 @@ export default function EventDashboard() {
         <header className="eventTop">
           <div>
             {guest ? (
-              <img src="/vj-192.png" alt="Viaja Junto" width="36" height="36" />
+              <img
+                src={process.env.APP_SYMBOL}
+                alt="Viaja Junto"
+                width="36"
+                height="36"
+              />
             ) : (
               <AccountMenu
                 exit={() => run(() => logout())}
@@ -630,35 +651,62 @@ export default function EventDashboard() {
                       </Button>
                     )}
                   </div>
+
                   {edit && d.categories.length > 0 && (
-                    <button
-                      className="manageCategories"
-                      onClick={() => open("Escolher categorias")}
-                    >
-                      Escolher categorias ·{" "}
-                      {d.categories.filter((c) => !c.disabled).length} de{" "}
-                      {d.categories.length} ativas
-                    </button>
+                    <p className="categoryNote">
+                      Marque as categorias usadas neste evento. Desmarcar
+                      preserva os gastos anteriores.
+                    </p>
                   )}
+                  {edit && categoryError && <p role="alert">{categoryError}</p>}
                   {d.categories.map((c, i) =>
-                    c.disabled ? null : (
-                      <div key={c.id} className="lineItem">
-                        <span>
-                          {c.icon} {c.name}
-                          <small>
-                            {totals[i].count} cotas ·{" "}
-                            {money(
-                              totals[i].count
-                                ? totals[i].value / totals[i].count
-                                : 0,
-                            )}{" "}
-                            por cota
-                          </small>
-                        </span>
-                        <span>
-                          {money(totals[i].value)}
+                    c.disabled && !edit ? null : (
+                      <div
+                        key={c.id}
+                        className={
+                          "categoryLine" + (c.disabled ? " inactive" : "")
+                        }
+                      >
+                        <label>
                           {edit && (
-                            <button onClick={() => open("Categoria", i)}>
+                            <input
+                              type="checkbox"
+                              aria-label={c.name}
+                              checked={
+                                toggling === c.id ? !!c.disabled : !c.disabled
+                              }
+                              disabled={busy || toggling !== null}
+                              onChange={() => toggleCategory(c.id)}
+                            />
+                          )}
+                          <span>
+                            {c.icon} {c.name}
+                            <small>
+                              {toggling === c.id
+                                ? "Salvando…"
+                                : c.disabled
+                                  ? totals[i].value
+                                    ? "Inativa · histórico preservado"
+                                    : "Inativa"
+                                  : totals[i].count +
+                                    " cotas · " +
+                                    money(
+                                      totals[i].count
+                                        ? totals[i].value / totals[i].count
+                                        : 0,
+                                    ) +
+                                    " por cota"}
+                            </small>
+                          </span>
+                        </label>
+                        <span>
+                          {(!c.disabled || !!totals[i].value) &&
+                            money(totals[i].value)}
+                          {edit && !c.disabled && (
+                            <button
+                              disabled={toggling !== null}
+                              onClick={() => open("Categoria", i)}
+                            >
                               Editar
                             </button>
                           )}
@@ -707,11 +755,7 @@ export default function EventDashboard() {
           onCancel={() => setModal(undefined)}
         >
           <form
-            className={
-              modal === "Evento" || modal === "Escolher categorias"
-                ? "categoryForm"
-                : undefined
-            }
+            className={modal === "Evento" ? "categoryForm" : undefined}
             onSubmit={submit}
           >
             <h2>{modal}</h2>
@@ -762,14 +806,6 @@ export default function EventDashboard() {
               </label>
             )}
             {modal === "Evento" && <CategoryPicker categories={defaults} />}
-            {modal === "Escolher categorias" && (
-              <CategoryPicker
-                categories={d.categories}
-                used={d.entries
-                  .filter((e) => e.cat !== settlement)
-                  .map((e) => e.cat)}
-              />
-            )}
             {(modal === "Participante" || modal === "Categoria") && (
               <QuotaFields d={d} index={index} modal={modal} remove={remove} />
             )}

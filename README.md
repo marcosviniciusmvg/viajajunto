@@ -50,4 +50,4 @@ Publique as regras de firestore.rules antes de distribuir a versão com status.
 
 ## Categorias por evento
 
-Na criação ou em **Menu → Categorias → Escolher categorias**, marque apenas o que será usado. Proprietários e editores podem alterar essa lista em eventos em andamento. A seleção não muda outras viagens. Desativar oculta a categoria dos novos lançamentos e das cotas, sem remover despesas antigas. Grupos novos começam com cota zero nas categorias desativadas que já têm gastos. Reative para ajustar.
+Na criação ou em **Menu → Categorias**, marque apenas o que será usado. Na lista de categorias, a alteração é salva automaticamente. Proprietários e editores podem alterar essa lista em eventos em andamento. A seleção não muda outras viagens. Desativar oculta a categoria dos novos lançamentos e das cotas, sem remover despesas antigas. Grupos novos começam com cota zero nas categorias desativadas que já têm gastos. Reative para ajustar.
