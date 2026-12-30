@@ -710,16 +710,7 @@ export default function EventDashboard() {
                   </div>
                 </>
               )}
-              {tab === 7 && (
-                <CategoryReport
-                  key={scope}
-                  d={d}
-                  rows={rows}
-                  totals={totals}
-                  total={total}
-                  go={setTab}
-                />
-              )}
+              {tab === 7 && <CategoryReport key={scope} d={d} go={setTab} />}
               {tab === 4 && (
                 <div className="panel">
                   <div className="row">

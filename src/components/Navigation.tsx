@@ -98,7 +98,7 @@ export function EventNav({
 const help = [
   [
     "Como conferir a divisão de uma despesa?",
-    "Abra Relatório geral no menu ou no resumo do evento. Escolha uma categoria para ver cotas, partes e pagamentos diretos. A tabela inicial compara todos os grupos. Ative Mostrar cotas para conferir a divisão.",
+    "Abra Relatório geral no menu ou no resumo do evento. O PDF inclui todos os grupos. Escolha se quer incluir cotas, despesas detalhadas e histórico de acertos. Você pode visualizar, baixar ou compartilhar o arquivo.",
   ],
   [
     "Como escolher as categorias da viagem?",

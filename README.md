@@ -16,7 +16,7 @@ O link é de consulta. O navegador lembra o grupo por evento quando o armazename
 
 ## Relatório geral
 
-Abra o relatório pelo menu ou pelo total do evento no Resumo. A tabela inclui categorias com despesas, mesmo se desativadas depois. Toque no nome para conferir cotas, parte e pagamento direto. A tabela inicial mostra todos os grupos, independentemente da seleção no painel. Ative **Mostrar cotas** para vê-las junto aos valores. O saldo de cada grupo soma o que pagou diretamente e os acertos líquidos (enviados menos recebidos) e desconta sua parte nas despesas. Acertos entre os grupos somam zero.
+Abra **Relatório geral** no menu ou no resumo do evento. O navegador gera um PDF A4 horizontal com os saldos e a divisão por categoria de todos os grupos. Marque as opções para incluir cotas, despesas detalhadas e acertos registrados. O relatório inclui categorias com despesas mesmo se desativadas depois. Se o navegador não permitir o compartilhamento direto, baixe o arquivo e envie como anexo. Uma cópia já enviada continua disponível após a revogação do link.
 
 No seletor de eventos, escolha **＋ Novo evento** para criar outro. No menu, toque em **Ajuda** para abrir as perguntas frequentes. Toque fora do menu para fechá-lo.
 

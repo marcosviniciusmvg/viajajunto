@@ -1419,100 +1419,58 @@ dialog.faqPage {
 .faqPage summary {
   padding: 15px 0;
 }
-.categoryReport {
-  display: block;
-  min-width: 0;
-}
-.categoryReport .scroll {
-  max-width: 100%;
-  max-height: 58dvh;
-  margin: 14px 0;
-}
-.categoryReport select {
-  width: 100%;
-  min-width: 0;
-}
-.categoryReport table {
-  font-size: 14px;
-}
-.categoryReport th,
-.categoryReport td {
-  padding: 10px 8px;
-}
-.categoryReport th:first-child {
-  background: var(--panel);
-  position: sticky;
-  left: 0;
-  white-space: normal;
-  min-width: 88px;
-  max-width: 145px;
-  overflow-wrap: anywhere;
-  border-right: 1px solid var(--line);
-}
-.categoryReport th small,
-.categoryReport > small {
-  display: block;
-}
-.categoryReport thead th {
-  background: #173b60;
-  position: sticky;
-  top: 0;
-  z-index: 1;
-}
-.categoryReport thead th:first-child {
-  z-index: 2;
-  background: #173b60;
-}
-.categoryReport tfoot {
-  font-weight: bold;
-  border-top: 1px solid var(--line);
-}
-.categoryReport th button {
-  color: var(--sunset);
-  padding: 5px 0;
-  text-align: left;
-  background: transparent;
-  border: none;
-  min-height: 40px;
-}
-.categoryReport > small {
-  margin: 12px 0;
-}
-@media (max-width: 480px) {
-  .categoryReport table,
-  .categoryReport th {
-    font-size: 12px;
-  }
-  .categoryReport th,
-  .categoryReport td {
-    padding: 9px 5px;
-  }
-  .categoryReport th:first-child {
-    min-width: 76px;
-    max-width: 108px;
-  }
-}
 
-.categoryReport .quotaToggle {
+.pdfReport {
+  max-width: 620px;
+  margin: 0 auto;
+}
+.pdfReport h3 {
+  margin: 18px 0 6px;
+  color: #c4dff9;
+}
+.pdfReport fieldset {
+  margin: 20px 0;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  min-width: 0;
+}
+.pdfReport legend {
+  padding: 0 6px;
+  color: var(--sunset);
+}
+.pdfReport label,
+.pdfActions a,
+.pdfActions button {
   display: flex;
   align-items: center;
-  gap: 9px;
-  min-height: 44px;
+  gap: 10px;
+  min-height: 46px;
   cursor: pointer;
 }
-.categoryReport .quotaToggle input {
+.pdfReport input {
+  margin: 0;
   width: 19px;
   height: 19px;
-  margin: 0;
   accent-color: var(--sunset);
+  flex-shrink: 0;
 }
-.categoryReport td small {
-  color: #c4dff9;
-  font-size: 12px;
+.pdfActions {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 18px;
 }
-.categoryReport tbody tr:hover td {
+.pdfActions a,
+.pdfActions button {
+  justify-content: center;
   background: #173b60;
+  border-radius: 10px;
+  text-decoration: none;
+  color: white;
+  font-weight: 600;
+  font-size: 15px;
 }
-.categoryReport details {
-  margin-bottom: 14px;
+.pdfActions a:first-child {
+  background: var(--sunset);
+  color: #081b35;
 }
