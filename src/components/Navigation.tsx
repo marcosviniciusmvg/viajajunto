@@ -88,6 +88,10 @@ export function EventNav({
 }
 const help = [
   [
+    "Como encerrar ou reabrir o evento?",
+    "No Resumo, o proprietário pode tocar em Alterar status. Em acerto só é possível registrar pagamentos. Para corrigir despesas ou pagamentos, volte a Em andamento. Finalize quando os saldos estiverem zerados.",
+  ],
+  [
     "Como começar?",
     "Crie um evento. Em Cotas, adicione pessoas, casais ou famílias. Em Categorias, defina o que o grupo vai dividir.",
   ],

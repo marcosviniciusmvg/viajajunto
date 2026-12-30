@@ -73,7 +73,11 @@ export function EntryFields({
       </label>
       <label>
         Categoria
-        <select value={cat} onChange={(e) => setCat(+e.target.value)}>
+        <select
+          disabled={d.phase === "settling"}
+          value={cat}
+          onChange={(e) => setCat(+e.target.value)}
+        >
           {d.categories.map((c) => (
             <option value={c.id} key={c.id}>
               {c.icon} {c.name}

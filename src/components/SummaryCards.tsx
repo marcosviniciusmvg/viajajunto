@@ -1,11 +1,29 @@
 import { useState } from "react";
-import { settlement, type Trip, type calculate } from "@/lib/calc";
+import { settlement, breakdown, type Trip, type calculate } from "@/lib/calc";
 import { groupKey, preference } from "@/lib/sharing";
 import { ChevronRight } from "lucide-react";
 export const money = (n: number) =>
   (n / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 export const result = (n: number) =>
-  n === 0 ? "Em dia" : (n > 0 ? "Recebe " : "Paga ") + money(Math.abs(n));
+  n === 0
+    ? "Tudo acertado!"
+    : (n > 0 ? "Recebe " : "Paga ") + money(Math.abs(n));
+const normalize = (s: string) =>
+  s
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+const tone = (n: number) => (n < 0 ? "owed" : n ? "green" : "even");
+type Props = ReturnType<typeof calculate> & {
+  d: Trip;
+  scope: string;
+  initial?: string;
+  guest: boolean;
+  edit: boolean;
+  go: (i: number) => void;
+  add: () => void;
+};
 export function SummaryCards({
   d,
   rows,
@@ -18,70 +36,80 @@ export function SummaryCards({
   edit,
   go,
   add,
-}: {
-  d: Trip;
-  scope: string;
-  initial?: string;
-  guest: boolean;
-  edit: boolean;
-  go: (i: number) => void;
-  add: () => void;
-} & ReturnType<typeof calculate>) {
+}: Props) {
   const [selected, set] = useState(() => initial || preference(scope) || ""),
-    [all, expand] = useState(false);
+    [all, expand] = useState(false),
+    [query, search] = useState(""),
+    [more, showMore] = useState(false);
   const i = rows.findIndex((g, j) => groupKey(g, j) === selected),
     g = rows[i];
+  const empty = !d.entries.length;
   function choose(value: string) {
     set(value);
     preference(scope, value);
+    expand(false);
+    search("");
+    showMore(false);
     window.scrollTo(0, 0);
   }
   const entries = d.entries.filter((e) => e.cat !== settlement);
-  const options = rows.map((r, j) => (
-    <option key={j} value={groupKey(r, j)}>
-      {r.name}
-    </option>
-  ));
-  const list = rows.map((r, j) => (
-    <button
-      key={j}
-      className="balanceRow"
-      onClick={() => choose(groupKey(r, j))}
-    >
-      <span>
-        {r.name}
-        <small>{r.type}</small>
-      </span>
-      <b className={r.balance < 0 ? "owed" : "green"}>{result(r.balance)}</b>
-      <ChevronRight size={16} />
-    </button>
-  ));
-  if (guest && !g && selected !== "all" && rows.length)
+  const picking = guest && !g && selected !== "all" && rows.length > 0;
+  const matches = rows
+    .map((r, j) => ({ r, j }))
+    .filter(({ r }) => normalize(r.name).includes(normalize(query)));
+  const find = rows.length > 5 && (
+    <input
+      type="search"
+      aria-label="Buscar participante"
+      placeholder="Buscar pessoa, casal ou família"
+      value={query}
+      onChange={(e) => {
+        search(e.target.value);
+        expand(false);
+      }}
+    />
+  );
+  const groups = (
+    <>
+      {find}
+      {!matches.length && rows.length > 0 && (
+        <p>Nenhum participante encontrado.</p>
+      )}
+      {matches.slice(0, picking || all ? undefined : 4).map(({ r, j }) => (
+        <button
+          key={j}
+          className="balanceRow"
+          onClick={() => choose(groupKey(r, j))}
+        >
+          <span>
+            {r.name}
+            <small>{r.type}</small>
+          </span>
+          {!picking && !empty && (
+            <b className={tone(r.balance)}>{result(r.balance)}</b>
+          )}
+          <ChevronRight size={16} />
+        </button>
+      ))}
+      {!picking && matches.length > 4 && (
+        <button onClick={() => expand(!all)}>
+          {all ? "Mostrar menos" : "Ver todos (" + matches.length + ")"}
+        </button>
+      )}
+    </>
+  );
+  if (picking)
     return (
       <div className="panel picker">
         <h2>Qual é o seu grupo?</h2>
-        <p>Escolha uma pessoa, casal ou família para ver o saldo parcial.</p>
-        {rows.map((r, j) => (
-          <button
-            key={j}
-            className="balanceRow"
-            onClick={() => choose(groupKey(r, j))}
-          >
-            <span>
-              {r.name}
-              <small>{r.type}</small>
-            </span>
-            <ChevronRight size={17} />
-          </button>
-        ))}
-        <button onClick={() => choose("all")}>Ver resumo geral</button>
-        <p>A escolha fica neste navegador e pode ser alterada.</p>
+        <p>
+          Escolha uma pessoa, casal ou família. Este navegador lembrará sua
+          escolha.
+        </p>
+        <button onClick={() => choose("all")}>Ver resumo geral ›</button>
+        {groups}
       </div>
     );
-  const spent = totals
-    .map((t, j) => ({ ...t, j, c: d.categories[j] }))
-    .filter((t) => t.value > 0)
-    .sort((a, b) => b.value - a.value);
   const selector = !!rows.length && (
     <label className="switcher">
       Ver saldo de
@@ -90,7 +118,11 @@ export function SummaryCards({
         onChange={(e) => choose(e.target.value)}
       >
         <option value="all">Todos os grupos</option>
-        {options}
+        {rows.map((r, j) => (
+          <option key={j} value={groupKey(r, j)}>
+            {r.name}
+          </option>
+        ))}
       </select>
     </label>
   );
@@ -100,120 +132,188 @@ export function SummaryCards({
         <h2>Saldo dos grupos</h2>
         <button onClick={() => go(3)}>Acertos ›</button>
       </div>
-      {all ? list : list.slice(0, 4)}
-      {rows.length > 4 && (
-        <button onClick={() => expand(!all)}>
-          {all ? "Mostrar menos" : "Ver todos (" + rows.length + ")"}
-        </button>
-      )}
+      {groups}
       {!rows.length && <p>Sem participantes.</p>}
       {edit && !rows.length && <button onClick={add}>＋ Participante</button>}
     </div>
   );
+  const pending = transfers.reduce((s, t) => s + t.value, 0);
+  const general = (
+    <div className="panel mutedStats">
+      <div className="pair">
+        <span>Total do evento</span>
+        <b>{money(total)}</b>
+      </div>
+      <small>
+        {entries.length} {entries.length === 1 ? "despesa" : "despesas"} ·{" "}
+        {rows.length} {rows.length === 1 ? "grupo" : "grupos"}
+      </small>
+    </div>
+  );
+  const spent = totals
+    .map((t, j) => ({ ...t, j, c: d.categories[j] }))
+    .filter((t) => t.value > 0)
+    .sort((a, b) => b.value - a.value);
+  const shares = g ? breakdown(g.weights, totals, g.due) : [];
+  const payments = transfers.filter((t) => t.from === i || t.to === i);
+  const sent = d.entries.reduce(
+    (s, e) => s + (e.cat === settlement && e.from === i ? e.value : 0),
+    0,
+  );
+  const received = sent - (g?.settled ?? 0);
+  const paid = (
+    <>
+      <div className="pair">
+        <span>Você já pagou em despesas</span>
+        <b>{money(g?.paid ?? 0)}</b>
+      </div>
+      {sent > 0 && (
+        <div className="pair">
+          <span>Transferências realizadas</span>
+          <b>{money(sent)}</b>
+        </div>
+      )}
+      {received > 0 && (
+        <div className="pair">
+          <span>Transferências recebidas</span>
+          <b>{money(received)}</b>
+        </div>
+      )}
+    </>
+  );
+  const recent = (
+    <div className="panel">
+      <div className="row">
+        <h2>Últimos lançamentos</h2>
+        <button onClick={() => go(1)}>Ver todos ›</button>
+      </div>
+      {d.entries
+        .slice(-3)
+        .reverse()
+        .map((e, j) => (
+          <div key={j} className="pair">
+            <span>
+              {e.cat === settlement ? (
+                <b className="even">Transferência</b>
+              ) : (
+                e.name
+              )}
+              <small>
+                {rows[e.from].name}
+                {e.cat === settlement ? " → " + rows[e.to!].name : ""} ·{" "}
+                {e.date.split("-").reverse().join("/")}
+              </small>
+            </span>
+            <b>{money(e.value)}</b>
+          </div>
+        ))}
+    </div>
+  );
   return (
-    <div className="dash">
+    <div className="dash" key={selected}>
       <div>
         {g ? (
-          <div className="panel personal">
-            {selector}
-            <small>
-              Saldo parcial ·{" "}
-              {g.balance < 0
-                ? "A pagar"
-                : g.balance > 0
-                  ? "A receber"
-                  : "Em dia"}
-            </small>
-            <strong>{money(Math.abs(g.balance))}</strong>
-            {transfers.map((t, j) =>
-              t.from === i || t.to === i ? (
-                <div className="pair" key={j}>
-                  <span>
-                    {t.from === i
-                      ? "Para " + rows[t.to].name
-                      : "De " + rows[t.from].name}
-                  </span>
-                  <b>{money(t.value)}</b>
-                </div>
-              ) : null,
-            )}
-            <div className="metrics">
-              <span>
-                <small>Sua parte</small>
-                {money(g.due)}
-              </span>
-              <span>
-                <small>Pagou em despesas</small>
-                {money(g.paid)}
-              </span>
+          <>
+            <div className="panel personal">
+              {selector}
+              {empty ? (
+                <h2>Ainda não há despesas</h2>
+              ) : (
+                <>
+                  <h2 className={tone(g.balance)}>
+                    {g.balance < 0
+                      ? "Você tem a pagar"
+                      : g.balance > 0
+                        ? "Você tem a receber"
+                        : "Tudo acertado!"}
+                  </h2>
+                  {!!g.balance && <strong>{money(Math.abs(g.balance))}</strong>}
+                  {payments.slice(0, more ? undefined : 3).map((t, j) => (
+                    <div key={j} className="pair">
+                      <span>
+                        {t.from === i
+                          ? "Para " + rows[t.to].name
+                          : "De " + rows[t.from].name}
+                      </span>
+                      {payments.length > 1 && <b>{money(t.value)}</b>}
+                    </div>
+                  ))}
+                  {payments.length > 3 && (
+                    <button onClick={() => showMore(!more)}>
+                      {more
+                        ? "Mostrar menos"
+                        : "Ver todas as transferências (" +
+                          payments.length +
+                          ")"}
+                    </button>
+                  )}
+                  <div className="personalBill">
+                    <div className="pair">
+                      <span>Sua participação</span>
+                      <b>{money(g.due)}</b>
+                    </div>
+                    {paid}
+                  </div>
+                  <details>
+                    <summary>Como foi calculado?</summary>
+                    <p>
+                      {g.settled >= 0
+                        ? "Sua parte é " +
+                          money(g.due) +
+                          ". Você já pagou " +
+                          money(g.paid + g.settled) +
+                          " ao todo."
+                        : "Dos " +
+                          money(g.paid) +
+                          " que pagou, você já recebeu " +
+                          money(-g.settled) +
+                          " de volta. Sua parte é " +
+                          money(g.due) +
+                          "."}
+                    </p>
+                    <small>Abra uma categoria para conferir suas cotas.</small>
+                  </details>
+                </>
+              )}
             </div>
-            {!!g.settled && (
-              <div className="pair">
-                <span>
-                  Acertos líquidos {g.settled > 0 ? "pagos" : "recebidos"}
-                </span>
-                {money(Math.abs(g.settled))}
-              </div>
-            )}
-            <details>
-              <summary>Como foi calculado?</summary>
-              {spent.map(({ c, j, count, value }) => (
-                <div className="pair" key={j}>
-                  <span>
-                    {c.name}
-                    <small>
-                      {g.weights[j]
-                        ? g.weights[j] + " de " + count + " cotas"
-                        : "Não participa"}
-                    </small>
-                  </span>
-                  {money((value * g.weights[j]) / count)}
-                </div>
-              ))}
-              <small>
-                Saldo = despesas pagas + acertos pagos − acertos recebidos − sua
-                parte. A divisão final compensa centavos de arredondamento.
-              </small>
-            </details>
-          </div>
+          </>
         ) : (
           <>
             {selector}
+            <div className="panel personal">
+              <h2 className={empty ? "" : pending ? "" : "even"}>
+                {empty
+                  ? "Ainda não há despesas"
+                  : pending
+                    ? "Falta acertar"
+                    : "Tudo acertado!"}
+              </h2>
+              {!!pending && (
+                <>
+                  <strong>{money(pending)}</strong>
+                  <button onClick={() => go(3)}>
+                    {transfers.length}{" "}
+                    {transfers.length === 1
+                      ? "transferência sugerida"
+                      : "transferências sugeridas"}{" "}
+                    ›
+                  </button>
+                </>
+              )}
+            </div>
             {balances}
           </>
         )}
-        <div className="panel mutedStats">
-          <div className="pair">
-            <span>Total do evento</span>
-            <b>{money(total)}</b>
-          </div>
-          <small>
-            {entries.length} despesas · {rows.length} grupos
-          </small>
-          {!g && (
-            <div className="pair">
-              <span>Falta acertar</span>
-              {money(transfers.reduce((s, t) => s + t.value, 0))}
-            </div>
-          )}
-        </div>
-        {g && (
-          <details className="other">
-            <summary>Ver saldos dos grupos</summary>
-            {balances}
-          </details>
-        )}
+        {!g && general}
       </div>
       <div>
-        <div className="panel">
-          <div className="row">
-            <h2>Gastos por categoria</h2>
-            <button onClick={() => go(2)}>Cotas ›</button>
-          </div>
-          {!spent.length ? (
-            <p>Sem despesas registradas.</p>
-          ) : (
-            <>
+        {spent.length > 0 && (
+          <div className="panel categories">
+            <div className="row">
+              <h2>{g ? "Minha participação" : "Gastos por categoria"}</h2>
+              <button onClick={() => go(2)}>Cotas ›</button>
+            </div>
+            {!g && (
               <div className="bands">
                 {spent.map(({ c, value }) => (
                   <span
@@ -222,40 +322,70 @@ export function SummaryCards({
                   />
                 ))}
               </div>
-              {spent.map(({ c, value }) => (
-                <div className="pair" key={c.id}>
+            )}
+            {spent.map(({ j, c, count, value }) =>
+              !g ? (
+                <div className="pair" key={j}>
                   <span>
                     <span className="dot" style={{ background: c.color }} />
                     {c.name}
                   </span>
-                  {money(value)}
+                  <b>{money(value)}</b>
                 </div>
-              ))}
-            </>
-          )}
-        </div>
-        <div className="panel">
-          <div className="row">
-            <h2>Últimos lançamentos</h2>
-            <button onClick={() => go(1)}>Ver todos ›</button>
+              ) : !g.weights[j] ? (
+                <div className="pair skipped" key={j}>
+                  <span>
+                    {c.icon} {c.name}
+                  </span>
+                  <small>Não participa</small>
+                </div>
+              ) : (
+                <details key={j}>
+                  <summary>
+                    <span>
+                      {c.icon} {c.name}
+                    </span>
+                    <b>{money(shares[j])}</b>
+                  </summary>
+                  <div className="pair">
+                    <span>Total da categoria</span>
+                    <b>{money(value)}</b>
+                  </div>
+                  <div className="pair">
+                    <span>Total de cotas</span>
+                    <b>{count}</b>
+                  </div>
+                  <div className="pair">
+                    <span>Valor por cota</span>
+                    <b>{money(value / count)}</b>
+                  </div>
+                  <div className="pair">
+                    <span>Suas cotas</span>
+                    <b>{g.weights[j]}</b>
+                  </div>
+                  <div className="pair">
+                    <span>Sua participação</span>
+                    <b>{money(shares[j])}</b>
+                  </div>
+                  {value % count !== 0 && (
+                    <small>
+                      O valor por cota é aproximado. Os centavos são compensados
+                      na divisão.
+                    </small>
+                  )}
+                </details>
+              ),
+            )}
           </div>
-          {d.entries
-            .slice(-3)
-            .reverse()
-            .map((e, j) => (
-              <div key={j} className="pair">
-                <span>
-                  {e.name}
-                  <small>
-                    {rows[e.from].name} ·{" "}
-                    {e.date.split("-").reverse().join("/")}
-                  </small>
-                </span>
-                {money(e.value)}
-              </div>
-            ))}
-          {!d.entries.length && <small>Sem lançamentos.</small>}
-        </div>
+        )}
+        {g && (
+          <details className="other">
+            <summary>Informações do evento</summary>
+            {general}
+            {balances}
+          </details>
+        )}
+        {!empty && recent}
       </div>
     </div>
   );

@@ -16,7 +16,14 @@ import { Sharing } from "./Sharing";
 import { preference, parseLink } from "@/lib/sharing";
 import { AccountMenu } from "./Navigation";
 import { SummaryCards, result } from "@/components/SummaryCards";
-import { calculate, defaults, removeCategory, settlement } from "@/lib/calc";
+import {
+  phases,
+  type Phase,
+  calculate,
+  defaults,
+  removeCategory,
+  settlement,
+} from "@/lib/calc";
 
 const money = (n: number) =>
   (n / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -29,6 +36,7 @@ type Menu =
   | "Categoria"
   | "Lançamento"
   | "Compartilhar"
+  | "Status do evento"
   | "Permissões";
 const fail = (e: unknown) => {
   const code = (e as { code?: string })?.code;
@@ -55,6 +63,7 @@ export default function EventDashboard() {
     useApp();
   const { loadFailed, events, id, view, notice, note, select, change, ready } =
     useEvents();
+  const [full, setFull] = useState(false);
   const [tab, setTab] = useState(0),
     [busy, setBusy] = useState(false);
   const [modal, setModal] = useState<Menu>(),
@@ -68,7 +77,10 @@ export default function EventDashboard() {
   const d = view.data,
     { rows, transfers, totals, total } = calculate(d);
   const owner = view.access === "owner",
-    edit = owner || view.access === "editor";
+    canWrite = owner || view.access === "editor",
+    phase = d.phase ?? "open",
+    edit = canWrite && phase === "open",
+    payable = canWrite && phase !== "closed";
   const category = d.categories[index],
     group = d.groups[index],
     entry = d.entries[index],
@@ -164,6 +176,17 @@ export default function EventDashboard() {
         setTab(2);
         return;
       }
+      if (modal === "Status do evento") {
+        const next = val("phase") as Phase;
+        if (next === phase) return;
+        if (next === "closed" && transfers.length)
+          throw Error(
+            "Ainda há valores pendentes. Registre os pagamentos em Acertos antes de finalizar.",
+          );
+        await change({ op: "save", data: { ...d, phase: next } });
+        setTab(0);
+        return;
+      }
       if (modal === "Compartilhar")
         return change({ op: "share", days: Number(val("days")) });
       if (modal === "Permissões")
@@ -172,6 +195,16 @@ export default function EventDashboard() {
           email,
           role: val("role") as "editor" | "viewer" | "remove",
         });
+      if (
+        !edit &&
+        !(
+          payable &&
+          modal === "Lançamento" &&
+          cat === settlement &&
+          index === -1
+        )
+      )
+        throw Error("Reabra o evento para editar.");
       const data = structuredClone(d);
       if (modal === "Participante") {
         data.groups[group ? index : d.groups.length] = {
@@ -272,9 +305,12 @@ export default function EventDashboard() {
               />
             )}
             {guest ? (
-              <b>{d.name}</b>
+              <button className="guestTitle" onClick={() => setFull(!full)}>
+                {d.name}
+              </button>
             ) : (
               <select
+                title={d.name}
                 aria-label="Meus eventos"
                 value={id}
                 onChange={(e) => {
@@ -295,11 +331,12 @@ export default function EventDashboard() {
                 ? "Só leitura"
                 : owner
                   ? "Proprietário"
-                  : edit
+                  : canWrite
                     ? "Editor"
                     : "Leitor"}
             </em>
           </div>
+          {guest && full && <p className="fullName">{d.name}</p>}
         </header>
       )}
       <div className={"workspace" + (id || guest ? " has-event" : "")}>
@@ -357,6 +394,23 @@ export default function EventDashboard() {
           )}
           {(guest || (verified && id)) && (
             <>
+              {(tab === 0 || phase !== "open") && (
+                <div className="eventPhase">
+                  <span>
+                    {phases[phase]}
+                    {phase === "open"
+                      ? " · Saldo parcial"
+                      : phase === "settling"
+                        ? " · Apenas pagamentos"
+                        : " · Somente consulta"}
+                  </span>
+                  {owner && (
+                    <button onClick={() => open("Status do evento")}>
+                      Alterar status
+                    </button>
+                  )}
+                </div>
+              )}
               {tab === 0 && (
                 <SummaryCards
                   key={scope}
@@ -396,7 +450,12 @@ export default function EventDashboard() {
                                   ?.name}{" "}
                             · {e.date.split("-").reverse().join("/")}
                           </small>
-                          <small>Pagou · {rows[e.from].name}</small>
+                          <small className={e.cat === settlement ? "even" : ""}>
+                            {e.cat === settlement
+                              ? "Transferência de "
+                              : "Pagou · "}
+                            {rows[e.from].name}
+                          </small>
                         </span>
                         <span>
                           {money(e.value)}
@@ -487,7 +546,7 @@ export default function EventDashboard() {
                         </span>
                         <span>
                           {money(t.value)}
-                          {edit && (
+                          {payable && (
                             <button onClick={() => open("Lançamento", -1, i)}>
                               Registrar
                             </button>
@@ -495,7 +554,13 @@ export default function EventDashboard() {
                         </span>
                       </div>
                     ))}
-                    {!transfers.length && <p>Todos os saldos estão zerados.</p>}
+                    {!transfers.length && (
+                      <p>
+                        {d.entries.length
+                          ? "Tudo acertado!"
+                          : "Ainda não há despesas."}
+                      </p>
+                    )}
                   </div>
                   <div className="panel">
                     <h2>Acertos registrados</h2>
@@ -603,6 +668,36 @@ export default function EventDashboard() {
         >
           <form onSubmit={submit}>
             <h2>{modal}</h2>
+            {modal === "Status do evento" && (
+              <>
+                <label>
+                  Status
+                  <select name="phase" defaultValue={phase}>
+                    {Object.entries(phases).map(([key, name]) => (
+                      <option key={key} value={key}>
+                        {name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <p>
+                  <b>Em andamento</b> permite lançar e corrigir despesas,
+                  participantes e cotas. Os saldos podem mudar.
+                </p>
+                <p>
+                  <b>Em acerto</b> permite apenas registrar pagamentos em
+                  Acertos.
+                </p>
+                <p>
+                  <b>Finalizado</b> deixa as contas disponíveis para consulta. É
+                  preciso quitar os saldos antes de finalizar.
+                </p>
+                <small>
+                  Para corrigir valores, volte a Em andamento. A mudança vale
+                  também para os links compartilhados.
+                </small>
+              </>
+            )}
             {modal === "Permissões" && (
               <label>
                 E-mail cadastrado

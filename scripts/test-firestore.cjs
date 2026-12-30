@@ -97,6 +97,63 @@ async function test() {
     );
     await assertSucceeds(updateDoc(event(b), change));
     await assertFails(updateDoc(event(b), change));
+    const stage = (db) => doc(db, "viajaJuntoEvents", "stages");
+    const groups = ["Ana", "Rui"].map((name) => ({
+      name,
+      type: "Individual",
+      weights: [1],
+    }));
+    const trip = {
+      ...m.data,
+      groups,
+      categories: [{ id: 0, name: "Casa", color: "#ff0000", icon: "🏠" }],
+      entries: [
+        { name: "Casa", cat: 0, value: 200, date: "2026-12-29", from: 0 },
+      ],
+    };
+    await assertSucceeds(setDoc(stage(a), { ...m, data: trip }));
+    await assertSucceeds(
+      updateDoc(stage(a), {
+        members: ["owner", "editor"],
+        access: { editor: "editor" },
+        rev: 2,
+      }),
+    );
+    const update = (db, rev, data) => updateDoc(stage(db), { data, rev });
+    const settling = { ...trip, phase: "settling" };
+    await assertFails(update(b, 3, settling));
+    await assertFails(update(a, 3, { ...trip, phase: "other" }));
+    await assertSucceeds(update(a, 3, settling));
+    await assertFails(update(b, 4, trip));
+    await assertFails(update(a, 4, { ...settling, name: "Mudou" }));
+    const paid = {
+      ...settling,
+      entries: [
+        ...trip.entries,
+        { name: "Pix", cat: 4, from: 1, to: 0, value: 100, date: "2026-12-29" },
+      ],
+    };
+    await assertFails(
+      update(b, 4, { ...paid, entries: [...trip.entries, trip.entries[0]] }),
+    );
+    await assertFails(
+      update(b, 4, {
+        ...paid,
+        entries: [{ ...trip.entries[0], value: 300 }, paid.entries[1]],
+      }),
+    );
+    await assertSucceeds(update(b, 4, paid));
+    const closed = { ...paid, phase: "closed" };
+    await assertSucceeds(update(a, 5, closed));
+    await assertFails(
+      update(b, 6, { ...closed, entries: [...paid.entries, paid.entries[1]] }),
+    );
+    await assertFails(update(b, 6, paid));
+    await assertSucceeds(update(a, 6, { ...paid, phase: "open" }));
+    await assertSucceeds(
+      update(b, 7, { ...paid, phase: "open", name: "Reaberto" }),
+    );
+    console.log("OK fases, bloqueio, acerto e reabertura");
     function share(db, key, rev, days, data, created = serverTimestamp()) {
       const batch = writeBatch(db);
       batch.update(event(db), { rev, created, days, key });

@@ -17,7 +17,8 @@ service cloud.firestore {
         && request.resource.data.uid == request.auth.uid;
     }
     function validTrip(d) {
-      return d is map && d.keys().hasOnly(['categories','groups','entries','name'])
+      return d is map && d.keys().hasOnly(['categories','groups','entries','name','phase'])
+        && d.get('phase','open') in ['open','settling','closed']
         && d.name is string && d.name.size() > 0 && d.name.size() <= 100
         && d.categories is list && d.categories.size() <= 80
         && d.groups is list && d.groups.size() <= 300
@@ -39,9 +40,30 @@ service cloud.firestore {
         && request.resource.data.members == [request.auth.uid]
         && request.resource.data.roles == [] && request.resource.data.access == {}
         && request.resource.data.rev == 1 && validTrip(request.resource.data.data);
+      // Em acerto só é possível acrescentar uma transferência por vez.
+      function appendPayment(d, next) {
+        let n = d.entries.size();
+        let payment = next.entries[n];
+        return next.diff(d).affectedKeys().hasOnly(['entries'])
+          && next.entries == d.entries.concat([payment])
+          && payment.keys().hasOnly(['name','date','cat','value','from','to'])
+          && payment.cat == 4 && payment.value is int && payment.value > 0 && payment.value <= 10000000000
+          && payment.from is int && payment.to is int && payment.from != payment.to
+          && payment.from >= 0 && payment.from < d.groups.size()
+          && payment.to >= 0 && payment.to < d.groups.size()
+          && payment.name is string && payment.name.size() > 0 && payment.name.size() <= 100
+          && payment.date is string && payment.date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}');
+      }
+      function tripChange(old, next) {
+        let phase = old.data.get('phase','open');
+        let changes = next.data.diff(old.data).affectedKeys();
+        return (owner(old) && changes.hasOnly(['phase']))
+          || (!changes.hasAny(['phase']) && (phase == 'open'
+            || (phase == 'settling' && next.data.entries.size() == old.data.entries.size()+1 && appendPayment(old.data,next.data))));
+      }
       function allowedChange(old,next) {
         let changed=next.diff(old).affectedKeys();
-        return (canEdit(old) && changed.hasOnly(['data','rev']) && validTrip(next.data))
+        return (canEdit(old) && changed.hasOnly(['data','rev']) && validTrip(next.data) && tripChange(old,next))
           || (owner(old) && changed.hasOnly(['members','roles','access','rev'])
             && next.owner in next.members && next.members is list
             && next.access is map && next.roles is list)

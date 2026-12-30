@@ -18,7 +18,14 @@ export type Entry = {
   to?: number;
   value: number;
 };
+export const phases = {
+  open: "Em andamento",
+  settling: "Em acerto",
+  closed: "Finalizado",
+} as const;
+export type Phase = keyof typeof phases;
 export type Trip = {
+  phase?: Phase;
   name: string;
   groups: Group[];
   entries: Entry[];
@@ -196,3 +203,25 @@ export const demo: Trip = {
       name: "Carnes",
     }),
 };
+
+// Distribui apenas os centavos do demonstrativo, sem mudar o saldo do grupo.
+export function breakdown(
+  weights: number[],
+  totals: { value: number; count: number }[],
+  due: number,
+) {
+  const shares = totals.map(({ value, count }, j) => {
+    const numerator = value * weights[j];
+    return {
+      j,
+      value: count ? Math.floor(numerator / count) : 0,
+      remainder: count ? (numerator % count) / count : 0,
+    };
+  });
+  const delta = due - shares.reduce((s, t) => s + t.value, 0);
+  for (const part of [...shares]
+    .sort((a, b) => b.remainder - a.remainder)
+    .slice(0, delta))
+    part.value++;
+  return shares.map((t) => t.value);
+}

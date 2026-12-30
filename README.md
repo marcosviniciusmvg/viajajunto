@@ -39,3 +39,11 @@ A [marca vetorial](marca/viaja-junto.svg) combina as três pessoas do Joga Junto
 ## Manutenção
 
 Consulte o [padrão dos projetos e roteiro de publicação](docs/padrao-projetos.md) e o [guia da marca](marca/guia.md). O menu reúne perfil, instalação, ajuda e versão. O evento selecionado é lembrado por conta neste navegador.
+
+## Status e acertos
+
+No Resumo, o proprietário usa **Alterar status**. Eventos anteriores começam em **Em andamento**, com saldo parcial. Em **Em acerto**, proprietário e editores podem registrar novas transferências em Acertos. Para corrigir dados, reabra em **Em andamento**. A interface libera **Finalizado** quando não restam transferências pendentes. Contas finalizadas são de consulta até a reabertura. Permissões e links continuam sob controle do proprietário.
+
+No painel individual, abra cada categoria para conferir a sua parte. O total geral fica em Informações do evento. A busca aceita nomes sem acentos. O demonstrativo arredonda os centavos para fechar com o valor atribuído ao participante.
+
+Publique as regras de firestore.rules antes de distribuir a versão com status.

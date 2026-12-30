@@ -967,3 +967,89 @@ dialog .grid label {
     max-width: 60%;
   }
 }
+
+.eventPhase {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  color: #adc5d9;
+  margin: 0 0 12px;
+}
+.eventPhase button {
+  font-size: 12px;
+  color: var(--mint);
+  padding: 8px;
+  flex-shrink: 0;
+}
+.eventTop > div > .guestTitle {
+  background: none;
+  border: none;
+  min-width: 0;
+  width: auto;
+  flex: 1;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  font-size: 16px;
+}
+.fullName {
+  overflow-wrap: anywhere;
+  text-align: center;
+  margin: 0;
+  padding: 6px 10px 12px;
+}
+.even {
+  color: #82c4ff;
+}
+.dash .personal h2 {
+  font-size: 18px;
+}
+.personalBill {
+  border-top: 1px solid #ffffff24;
+  padding: 8px 0;
+  margin-top: 12px;
+}
+.personalBill .pair {
+  padding: 5px 0;
+}
+.personal details p {
+  font-size: 14px;
+  line-height: 1.55;
+}
+.personal .pair,
+.categories .pair {
+  align-items: baseline;
+}
+.categories summary {
+  padding: 4px 0;
+}
+.categories summary b {
+  float: right;
+  color: #f4f8fc;
+  margin-left: 8px;
+}
+.categories summary:after {
+  content: "";
+  clear: both;
+  display: block;
+}
+.categories .skipped {
+  border-top: 1px solid var(--line);
+  padding: 15px 0;
+  color: #abc1d5;
+}
+.other > summary {
+  padding: 6px 0 14px;
+}
+.picker input,
+.dash input[type="search"] {
+  margin: 8px 0 14px;
+  font-size: 16px;
+}
+@media (max-width: 760px) {
+  .dash > div:empty {
+    display: none;
+  }
+}

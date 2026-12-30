@@ -17,6 +17,11 @@ export function check(
 const valid = (s: string) =>
   typeof s === "string" && s.trim() && s.length <= 100;
 export function validate(d: Trip, previous?: Trip) {
+  check(
+    d.phase === undefined || ["open", "settling", "closed"].includes(d.phase),
+    "Status inválido.",
+    400,
+  );
   const cats = d.categories;
   check(
     Array.isArray(cats) && cats.length <= 80,
