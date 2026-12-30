@@ -1204,3 +1204,8 @@ input::placeholder {
     overflow: visible;
   }
 }
+
+.entryDescription {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

@@ -1,3 +1,4 @@
+import { MoneyInput } from "./MoneyInput";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { entryCategories, settlement, type Trip } from "@/lib/calc";
@@ -34,16 +35,7 @@ export function EntryFields({
       </label>
       <label>
         Valor em reais
-        <Input
-          name="value"
-          inputMode="decimal"
-          required
-          defaultValue={
-            entry || transfer
-              ? ((entry ?? transfer).value / 100).toFixed(2).replace(".", ",")
-              : ""
-          }
-        />
+        <MoneyInput cents={entry?.value ?? transfer?.value ?? 0} />
       </label>
       <label>
         Data (dia/mês/ano)

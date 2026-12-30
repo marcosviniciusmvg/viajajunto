@@ -4,8 +4,10 @@ import { useApp } from "@/contexts/AppContext";
 import { useEvents } from "@/hooks/useEvents";
 import { createEvent } from "@/firebase/events";
 
+import { inputCents } from "@/lib/money";
 import { parseBR } from "@/lib/date";
 import { AppHeader } from "./AppHeader";
+import { EntryDescription } from "./EntryDescription";
 import { EntryFields } from "./EntryFields";
 import { CategoryPicker } from "./CategoryPicker";
 import { selectCategories, participantWeights } from "@/lib/calc";
@@ -278,9 +280,8 @@ export default function EventDashboard() {
           d.categories.some((c) => c.id === cat && c.disabled)
         )
           throw Error("Escolha uma categoria ativa.");
-        if (!/^\d+([,.]\d{1,2})?$/.test(val("value")))
-          throw Error("Informe o valor como 125,50.");
-        if (Number(val("value").replace(",", ".")) <= 0)
+        const value = inputCents(val("value"));
+        if (value <= 0)
           throw Error(
             "O valor precisa ser maior que zero. Se houver desconto, informe o valor líquido.",
           );
@@ -288,7 +289,7 @@ export default function EventDashboard() {
           name,
           date: parseBR(val("date")),
           cat,
-          value: Math.round(Number(val("value").replace(",", ".")) * 100),
+          value,
           from: +val("from"),
           ...(cat === settlement && { to: +val("to") }),
         };
@@ -488,22 +489,7 @@ export default function EventDashboard() {
                   {d.entries
                     .map((e, i) => (
                       <div className="lineItem" key={i}>
-                        <span>
-                          {e.name}
-                          <small>
-                            {e.cat === settlement
-                              ? "Acerto → " + rows[e.to!].name
-                              : d.categories.find((c) => c.id === e.cat)
-                                  ?.name}{" "}
-                            · {e.date.split("-").reverse().join("/")}
-                          </small>
-                          <small className={e.cat === settlement ? "even" : ""}>
-                            {e.cat === settlement
-                              ? "Transferência de "
-                              : "Pagou · "}
-                            {rows[e.from].name}
-                          </small>
-                        </span>
+                        <EntryDescription d={d} entry={e} />
                         <span>
                           {money(e.value)}
                           {edit && (
@@ -620,12 +606,7 @@ export default function EventDashboard() {
                       .map((e, i) =>
                         e.cat === settlement ? (
                           <div className="lineItem" key={i}>
-                            <span>
-                              {rows[e.from].name} → {rows[e.to!].name}
-                              <small>
-                                {e.date.split("-").reverse().join("/")}
-                              </small>
-                            </span>
+                            <EntryDescription d={d} entry={e} />
                             <span>
                               {money(e.value)}
                               {edit && (

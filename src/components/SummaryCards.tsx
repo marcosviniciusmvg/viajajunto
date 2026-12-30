@@ -1,3 +1,4 @@
+import { EntryDescription } from "./EntryDescription";
 import { useState } from "react";
 import { settlement, breakdown, type Trip, type calculate } from "@/lib/calc";
 import { groupKey, preference } from "@/lib/sharing";
@@ -192,18 +193,7 @@ export function SummaryCards({
         .reverse()
         .map((e, j) => (
           <div key={j} className="pair">
-            <span>
-              {e.cat === settlement ? (
-                <b className="even">Transferência</b>
-              ) : (
-                e.name
-              )}
-              <small>
-                {rows[e.from].name}
-                {e.cat === settlement ? " → " + rows[e.to!].name : ""} ·{" "}
-                {e.date.split("-").reverse().join("/")}
-              </small>
-            </span>
+            <EntryDescription d={d} entry={e} />
             <b>{money(e.value)}</b>
           </div>
         ))}
