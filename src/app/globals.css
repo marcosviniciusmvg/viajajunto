@@ -558,23 +558,50 @@ dialog .grid label {
   overflow-wrap: anywhere;
   max-height: 90dvh;
 }
-.account h2 {
+.account h2,
+.faqPage h2 {
   display: flex;
   gap: 9px;
   align-items: center;
   margin: 22px 0 10px;
 }
-.account .row h2 {
+.account .row h2,
+.faqPage .row h2 {
   margin: 0;
 }
-.account h2 svg {
+.account h2 svg,
+.faqPage h2 svg {
   color: var(--sunset);
   width: 20px;
 }
-.account details {
+.account[open] {
+  display: flex;
+  flex-direction: column;
+}
+.account[open] > * {
+  flex-shrink: 0;
+}
+.menuVersion {
+  display: block;
+  margin-top: auto;
+  padding-top: 18px;
+  color: #c4dff9;
+  text-align: center;
+}
+.drawerLinks button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.drawerLinks svg {
+  width: 17px;
+  height: 17px;
+}
+.faqPage details {
   border-bottom: 1px solid var(--line);
 }
-.account summary {
+.faqPage summary {
   cursor: pointer;
   padding: 13px 0;
   font-weight: 600;

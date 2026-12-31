@@ -55,44 +55,60 @@ export function EventNav({
   owner: boolean;
   add?: () => void;
 }) {
+  const faq = useRef<HTMLDialogElement>(null);
   return (
-    <nav className={add ? "canAdd" : ""} aria-label="Evento">
-      {sections.slice(0, owner ? 7 : 5).map((label, i) => {
-        const Icon = icons[i];
-        return (
-          <Button
-            key={label}
-            aria-current={tab === i ? "page" : undefined}
-            className={
-              (tab === i ? "active" : "") + (i >= 4 ? " extraNav" : "")
-            }
-            onClick={() => setTab(i)}
-          >
-            <Icon aria-hidden="true" />
-            {label}
-          </Button>
-        );
-      })}
-      <Button
-        aria-current={tab === 7 ? "page" : undefined}
-        className={tab === 7 ? "extraNav active" : "extraNav"}
-        onClick={() => setTab(7)}
-      >
-        <Table2 aria-hidden="true" />
-        Relatório geral
-      </Button>
-      {add && (
+    <>
+      <HelpDialog faq={faq} />
+      <nav className={add ? "canAdd" : ""} aria-label="Evento">
+        {[0, 1, 2, 3, 4, ...(owner ? [6, 5] : [])].map((i) => {
+          const label = sections[i];
+          const Icon = icons[i];
+          return (
+            <Button
+              key={label}
+              aria-current={tab === i ? "page" : undefined}
+              className={
+                (tab === i ? "active" : "") + (i >= 4 ? " extraNav" : "")
+              }
+              onClick={() => setTab(i)}
+            >
+              <Icon aria-hidden="true" />
+              {label}
+            </Button>
+          );
+        })}
         <Button
-          className="addEntry primary"
-          aria-label="Novo lançamento"
-          onClick={add}
+          className="extraNav"
+          aria-haspopup="dialog"
+          onClick={() => {
+            faq.current?.showModal();
+            faq.current?.scrollTo(0, 0);
+          }}
         >
-          <Plus />
-          <span>Lançamento</span>
+          <BookOpen aria-hidden="true" />
+          Ajuda
         </Button>
-      )}
-      <small>Viaja Junto · v{process.env.APP_VERSION}</small>
-    </nav>
+        <Button
+          aria-current={tab === 7 ? "page" : undefined}
+          className={tab === 7 ? "extraNav active" : "extraNav"}
+          onClick={() => setTab(7)}
+        >
+          <Table2 aria-hidden="true" />
+          Relatório geral
+        </Button>
+        {add && (
+          <Button
+            className="addEntry primary"
+            aria-label="Novo lançamento"
+            onClick={add}
+          >
+            <Plus />
+            <span>Lançamento</span>
+          </Button>
+        )}
+        <small>Versão {process.env.APP_VERSION}</small>
+      </nav>
+    </>
   );
 }
 const help = [
@@ -182,37 +198,50 @@ export function AccountMenu({
             <X />
           </Button>
         </div>
-        {go && (
-          <div className="drawerLinks">
-            <Button
-              onClick={() => {
-                panel.current?.close();
-                create?.();
-              }}
-            >
-              ＋ Novo evento
-            </Button>
-            <Button
-              onClick={() => {
-                panel.current?.close();
-                go(7);
-              }}
-            >
-              Relatório geral
-            </Button>
-            {[4, ...(owner ? [6, 5] : [])].map((i) => (
+        <div className="drawerLinks">
+          {go && (
+            <>
               <Button
-                key={i}
                 onClick={() => {
                   panel.current?.close();
-                  go(i);
+                  create?.();
                 }}
               >
-                {sections[i]}
+                ＋ Novo evento
               </Button>
-            ))}
-          </div>
-        )}
+              <Button
+                onClick={() => {
+                  panel.current?.close();
+                  go(7);
+                }}
+              >
+                Relatório geral
+              </Button>
+              {[4, ...(owner ? [6, 5] : [])].map((i) => (
+                <Button
+                  key={i}
+                  onClick={() => {
+                    panel.current?.close();
+                    go(i);
+                  }}
+                >
+                  {sections[i]}
+                </Button>
+              ))}
+            </>
+          )}{" "}
+          <Button
+            aria-haspopup="dialog"
+            onClick={() => {
+              panel.current?.close();
+              faq.current?.showModal();
+              faq.current?.scrollTo(0, 0);
+            }}
+          >
+            <BookOpen aria-hidden="true" />
+            Ajuda
+          </Button>
+        </div>
         {user?.displayName && <b>{user.displayName}</b>}
         <p>
           {user?.email}
@@ -230,37 +259,39 @@ export function AccountMenu({
             Sair
           </Button>
         </section>
-        <Button
-          onClick={() => {
-            panel.current?.close();
-            faq.current?.showModal();
-          }}
-        >
-          <BookOpen aria-hidden="true" />
-          Ajuda
-        </Button>
-        <h2>
-          <Info />
-          Sobre o Viaja Junto
-        </h2>
-        <p>
-          Divisão de despesas para viagens, festas e encontros. Os valores são
-          distribuídos por cotas e os centavos são compensados no total.
-        </p>
-        <small>Versão {process.env.APP_VERSION}</small>
+        <small className="menuVersion">Versão {process.env.APP_VERSION}</small>
       </dialog>
-      <dialog ref={faq} className="faqPage" aria-label="Ajuda">
-        <div className="row">
-          <h2>Perguntas frequentes</h2>
-          <Button onClick={() => faq.current?.close()}>Voltar</Button>
-        </div>
-        {help.map(([question, answer]) => (
-          <details key={question}>
-            <summary>{question}</summary>
-            <p>{answer}</p>
-          </details>
-        ))}
-      </dialog>
+      <HelpDialog faq={faq} />
     </>
+  );
+}
+
+function HelpDialog({
+  faq,
+}: {
+  faq: React.RefObject<HTMLDialogElement | null>;
+}) {
+  return (
+    <dialog ref={faq} className="faqPage" aria-label="Ajuda">
+      <div className="row">
+        <h2>Ajuda</h2>
+        <Button onClick={() => faq.current?.close()}>Voltar</Button>
+      </div>
+      <h2>
+        <Info />
+        Sobre o Viaja Junto
+      </h2>
+      <p>
+        Divisão de despesas para viagens, festas e encontros. Os valores são
+        distribuídos por cotas e os centavos são compensados no total.
+      </p>
+      <h2>Perguntas frequentes</h2>
+      {help.map(([question, answer]) => (
+        <details key={question}>
+          <summary>{question}</summary>
+          <p>{answer}</p>
+        </details>
+      ))}
+    </dialog>
   );
 }
